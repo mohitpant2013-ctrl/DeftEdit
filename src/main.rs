@@ -152,6 +152,38 @@ fn transform_text(text: &str, action: &str) -> Option<String> {
         },
         "html-escape" => text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;").replace('\'', "&#39;"),
         "html-unescape" => text.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&#39;", "'").replace("&amp;", "&"),
+        "title-case" => title_case(text),
+        "sentence-case" => sentence_case(text),
+        "snake-case" => word_case(text, "_", false, false),
+        "kebab-case" => word_case(text, "-", false, false),
+        "camel-case" => word_case(text, "", true, false),
+        "pascal-case" => word_case(text, "", true, true),
+        "constant-case" => word_case(text, "_", false, true),
+        "sort-by-length" => { let mut v=lines.clone(); v.sort_by_key(|line| line.chars().count()); v.join("\n") },
+        "reverse-words" => text.split_whitespace().rev().collect::<Vec<_>>().join(" "),
+        "sort-words" => { let mut v=text.split_whitespace().collect::<Vec<_>>(); v.sort_by_key(|w| w.to_lowercase()); v.join(" ") },
+        "unique-words" => { let mut seen=std::collections::HashSet::new(); text.split_whitespace().filter(|w| seen.insert(w.to_lowercase())).collect::<Vec<_>>().join(" ") },
+        "duplicate-first-line" => lines.first().map(|line| format!("{line}\n{text}")).unwrap_or_default(),
+        "duplicate-last-line" => lines.last().map(|line| format!("{text}\n{line}")).unwrap_or_default(),
+        "remove-first-line" => lines.iter().skip(1).copied().collect::<Vec<_>>().join("\n"),
+        "remove-last-line" => lines.iter().take(lines.len().saturating_sub(1)).copied().collect::<Vec<_>>().join("\n"),
+        "swap-line-pairs" => { let mut v=lines.clone(); for pair in v.chunks_mut(2) { if pair.len()==2 { pair.swap(0,1); } } v.join("\n") },
+        "tabs-1" => text.replace('\t', " "),
+        "tabs-3" => text.replace('\t', "   "),
+        "remove-all-whitespace" => text.chars().filter(|c| !c.is_whitespace()).collect(),
+        "spaces-underscores" => text.replace(' ', "_"),
+        "underscores-spaces" => text.replace('_', " "),
+        "hyphens-spaces" => text.replace('-', " "),
+        "spaces-hyphens" => text.split_whitespace().collect::<Vec<_>>().join("-"),
+        "strip-quotes" => lines.iter().map(|line| line.trim_matches(|c| c=='\\'' || c=='"')).collect::<Vec<_>>().join("\n"),
+        "wrap-quotes" => lines.iter().map(|line| format!("\"{line}\"")).collect::<Vec<_>>().join("\n"),
+        "prefix-hash" => lines.iter().map(|line| format!("# {line}")).collect::<Vec<_>>().join("\n"),
+        "prefix-star" => lines.iter().map(|line| format!("* {line}")).collect::<Vec<_>>().join("\n"),
+        "suffix-semicolon" => lines.iter().map(|line| if line.trim().is_empty(){line.to_string()}else{format!("{line};")}).collect::<Vec<_>>().join("\n"),
+        "suffix-comma" => lines.iter().map(|line| if line.trim().is_empty(){line.to_string()}else{format!("{line},")}).collect::<Vec<_>>().join("\n"),
+        "remove-parentheses" => text.chars().filter(|c| *c!='(' && *c!=')').collect(),
+        "remove-brackets" => text.chars().filter(|c| *c!='[' && *c!=']').collect(),
+        "remove-braces" => text.chars().filter(|c| *c!='{' && *c!='}').collect(),
         _ => return None,
     };
     Some(result)
@@ -175,6 +207,50 @@ fn wrap_text(text: &str, width: usize) -> String {
         }
         out
     }).collect::<Vec<_>>().join("\n")
+}
+
+
+fn title_case(text: &str) -> String {
+    text.split_whitespace().map(|word| {
+        let mut chars = word.chars();
+        chars.next().map(|first| first.to_uppercase().to_string() + &chars.as_str().to_lowercase()).unwrap_or_default()
+    }).collect::<Vec<_>>().join(" ")
+}
+
+fn sentence_case(text: &str) -> String {
+    let mut output = String::new();
+    let mut capitalize = true;
+    for ch in text.chars() {
+        if capitalize && ch.is_alphabetic() {
+            output.extend(ch.to_uppercase());
+            capitalize = false;
+        } else {
+            output.extend(ch.to_lowercase());
+        }
+        if matches!(ch, '.' | '!' | '?') { capitalize = true; }
+    }
+    output
+}
+
+fn word_case(text: &str, separator: &str, camel: bool, upper_first: bool) -> String {
+    let words = text.split(|ch: char| !ch.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .map(str::to_lowercase)
+        .collect::<Vec<_>>();
+    let mut output = String::new();
+    for (index, word) in words.iter().enumerate() {
+        if index == 0 && camel && !upper_first {
+            output.push_str(word);
+        } else {
+            let mut chars = word.chars();
+            if let Some(first) = chars.next() {
+                output.extend(first.to_uppercase());
+                output.push_str(chars.as_str());
+            }
+        }
+        if !camel && index + 1 < words.len() { output.push_str(separator); }
+    }
+    output
 }
 
 fn count_words(text: &str) -> usize { text.split_whitespace().count() }
@@ -364,6 +440,16 @@ fn main() -> Result<(), slint::PlatformError> {
                 }
                 "zoom-in" => ui.set_font_size((ui.get_font_size() + 1.0).min(28.0)),
                 "zoom-out" => ui.set_font_size((ui.get_font_size() - 1.0).max(9.0)),
+                value if value.starts_with("transform:") => {
+                    let key = value.strip_prefix("transform:").unwrap_or("");
+                    if let Some(updated) = transform_text(&ui.get_editor_text().to_string(), key) {
+                        ui.set_editor_text(updated.into());
+                        ui.set_is_dirty(true);
+                        ui.set_status(format!("Applied text operation: {key}").into());
+                    } else {
+                        ui.set_status(format!("Unknown text operation: {key}").into());
+                    }
+                }
                 "close-menu" => {}
                 _ => {
                     ui.set_status(format!("{} is planned for the next editor pass", action).into())
