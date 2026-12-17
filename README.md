@@ -4,14 +4,13 @@ A lightweight, offline-first native code editor built with Rust and Slint.
 
 ## Current status
 
-Early M1 foundation prototype:
-- Native desktop UI using Slint
-- Software rendering through Slint's Winit backend
+M2 editor foundation in progress:
+- Native desktop UI using Slint's software renderer
 - Open and save UTF-8 text files using a manually entered path
 - Basic status messages
+- Initial line-number gutter that updates as text changes
 
-This is not yet a full code editor. Syntax highlighting, snippets, tabs, a file explorer,
-native file dialogs, and a dedicated text engine are planned for later milestones.
+The current gutter is a first implementation and does not yet synchronize its scroll position with the editor. Syntax highlighting, tabs, snippets, native file dialogs, and a dedicated text engine remain planned.
 
 ## Requirements
 
