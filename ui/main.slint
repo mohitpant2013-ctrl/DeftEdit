@@ -1,101 +1,326 @@
 import { Button, LineEdit, TextEdit } from "std-widgets.slint";
 
+component MenuTab inherits Rectangle {
+    in property <string> label;
+    in property <bool> active: false;
+    callback clicked;
+    height: 30px;
+    min-width: 34px;
+    background: (area.has-hover || root.active) ? #26313f : #11151b;
+    Text {
+        text: root.label;
+        color: (area.has-hover || root.active) ? #f2f5fa : #aeb8c7;
+        font-size: 12px;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        x: 9px;
+        width: parent.width - 18px;
+    }
+    area := TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+
+component MenuEntry inherits Rectangle {
+    in property <string> label;
+    in property <string> shortcut: "";
+    callback activated;
+    height: 29px;
+    background: area.has-hover ? #293747 : #171d26;
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 12px;
+        spacing: 12px;
+        Text {
+            text: root.label;
+            color: area.has-hover ? #ffffff : #d6dce6;
+            font-size: 12px;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+        }
+        Text {
+            text: root.shortcut;
+            color: #7f8b9c;
+            font-size: 11px;
+            vertical-alignment: center;
+        }
+    }
+    area := TouchArea {
+        clicked => { root.activated(); }
+    }
+}
+
+component ToolbarAction inherits Rectangle {
+    in property <string> label;
+    callback clicked;
+    height: 28px;
+    min-width: 54px;
+    border-radius: 4px;
+    background: area.has-hover ? #293747 : #1b222c;
+    Text {
+        text: root.label;
+        color: area.has-hover ? #ffffff : #b8c2d0;
+        font-size: 11px;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    area := TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+
 export component MainWindow inherits Window {
     title: "DeftEdit";
-    width: 1000px;
-    height: 680px;
-    background: #17191f;
+    width: 1050px;
+    height: 720px;
+    background: #0b0e13;
 
     in-out property <string> file-path: "";
-    in-out property <string> editor-text: "// Welcome to DeftEdit\\n// Your lightweight native code editor.";
+    in-out property <string> editor-text: "// Welcome to DeftEdit\n// A lightweight native code editor.";
     in-out property <string> line-number-text: "1";
-    in-out property <string> status: "Ready — offline";
+    in-out property <string> status: "Ready  •  Offline";
+    in-out property <string> open-menu: "";
+    in-out property <bool> is-dirty: false;
+    in-out property <bool> show-find: false;
+    in-out property <bool> show-replace: false;
+    in-out property <bool> word-wrap: true;
+    in-out property <float> font-size: 14;
+    in-out property <string> language: "Plain Text";
 
     callback open-file();
     callback save-file();
+    callback save-as();
+    callback new-file();
     callback update-line-numbers(string);
+    callback menu-action(string);
 
     changed editor-text => {
         root.update-line-numbers(root.editor-text);
     }
 
     VerticalLayout {
-        padding: 12px;
-        spacing: 10px;
+        padding: 0px;
+        spacing: 0px;
 
-        HorizontalLayout {
-            spacing: 8px;
-            alignment: start;
-
-            Text {
-                text: "DEFTEDIT";
-                color: #e6e8ef;
-                font-size: 20px;
-                font-weight: 700;
-                vertical-alignment: center;
-            }
-
-            Rectangle {
-                background: #282c36;
-                border-radius: 5px;
-                min-width: 1px;
-                horizontal-stretch: 1;
-            }
-
-            LineEdit {
-                horizontal-stretch: 1;
-                placeholder-text: "Enter file path (e.g. C:\\code\\main.rs)";
-                text <=> root.file-path;
-            }
-
-            Button {
-                text: "Open";
-                clicked => { root.open-file(); }
-            }
-
-            Button {
-                text: "Save";
-                clicked => { root.save-file(); }
-            }
-        }
-
+        // Menu bar inspired by classic desktop editors, with original DeftEdit styling.
         Rectangle {
-            background: #303541;
-            height: 1px;
+            height: 31px;
+            background: #11151b;
+            HorizontalLayout {
+                padding-left: 5px;
+                spacing: 1px;
+                MenuTab { label: "File"; active: root.open-menu == "File"; clicked => { root.open-menu = root.open-menu == "File" ? "" : "File"; } }
+                MenuTab { label: "Edit"; active: root.open-menu == "Edit"; clicked => { root.open-menu = root.open-menu == "Edit" ? "" : "Edit"; } }
+                MenuTab { label: "Selection"; active: root.open-menu == "Selection"; clicked => { root.open-menu = root.open-menu == "Selection" ? "" : "Selection"; } }
+                MenuTab { label: "Find"; active: root.open-menu == "Find"; clicked => { root.open-menu = root.open-menu == "Find" ? "" : "Find"; } }
+                MenuTab { label: "View"; active: root.open-menu == "View"; clicked => { root.open-menu = root.open-menu == "View" ? "" : "View"; } }
+                MenuTab { label: "Goto"; active: root.open-menu == "Goto"; clicked => { root.open-menu = root.open-menu == "Goto" ? "" : "Goto"; } }
+                MenuTab { label: "Tools"; active: root.open-menu == "Tools"; clicked => { root.open-menu = root.open-menu == "Tools" ? "" : "Tools"; } }
+                MenuTab { label: "Project"; active: root.open-menu == "Project"; clicked => { root.open-menu = root.open-menu == "Project" ? "" : "Project"; } }
+                MenuTab { label: "Preferences"; active: root.open-menu == "Preferences"; clicked => { root.open-menu = root.open-menu == "Preferences" ? "" : "Preferences"; } }
+                MenuTab { label: "Help"; active: root.open-menu == "Help"; clicked => { root.open-menu = root.open-menu == "Help" ? "" : "Help"; } }
+                Rectangle { horizontal-stretch: 1px; background: #11151b; }
+                Text { text: "DEFTEDIT"; color: #69788c; font-size: 10px; vertical-alignment: center; }
+                Rectangle { width: 12px; background: #11151b; }
+            }
         }
 
-        HorizontalLayout {
-            spacing: 0px;
+        // Compact toolbar. Every action has a hover state.
+        Rectangle {
+            height: 39px;
+            background: #151b23;
+            HorizontalLayout {
+                padding-left: 9px;
+                padding-right: 9px;
+                spacing: 6px;
+                ToolbarAction { label: "＋ New"; clicked => { root.menu-action("new"); } }
+                ToolbarAction { label: "Open"; clicked => { root.menu-action("open"); } }
+                ToolbarAction { label: "Save"; clicked => { root.menu-action("save"); } }
+                Rectangle { width: 1px; height: 18px; background: #303a48; vertical-alignment: center; }
+                ToolbarAction { label: "Undo"; clicked => { root.menu-action("undo"); } }
+                ToolbarAction { label: "Redo"; clicked => { root.menu-action("redo"); } }
+                Rectangle { horizontal-stretch: 1px; background: #151b23; }
+                Text {
+                    text: root.file-path == "" ? "Untitled" : root.file-path;
+                    color: #758296;
+                    font-size: 11px;
+                    vertical-alignment: center;
+                    overflow: elide;
+                    horizontal-stretch: 1;
+                }
+                Text { text: root.is-dirty ? "●" : ""; color: #e3b45d; font-size: 11px; vertical-alignment: center; }
+            }
+        }
+
+        // Tab strip.
+        Rectangle {
+            height: 32px;
+            background: #10151c;
+            HorizontalLayout {
+                padding-left: 8px;
+                spacing: 0px;
+                Rectangle {
+                    width: 170px;
+                    background: #0b0e13;
+                    border-width: 1px;
+                    border-color: #273342;
+                    HorizontalLayout {
+                        padding-left: 11px;
+                        spacing: 7px;
+                        Text { text: root.is-dirty ? "●" : " "; color: #e3b45d; font-size: 9px; vertical-alignment: center; }
+                        Text { text: root.file-path == "" ? "Untitled" : root.file-path.split("/").last(); color: #dce3ed; font-size: 11px; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+                        Text { text: "×"; color: #8290a2; font-size: 14px; vertical-alignment: center; }
+                    }
+                }
+                Rectangle { horizontal-stretch: 1px; background: #10151c; }
+            }
+        }
+
+        // Optional find and replace strips.
+        if root.show-find : Rectangle {
+            height: 38px;
+            background: #171f2a;
+            HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                spacing: 8px;
+                Text { text: "Find"; color: #9eabbc; font-size: 11px; vertical-alignment: center; }
+                LineEdit { placeholder-text: "Find in current file"; horizontal-stretch: 1; }
+                Button { text: "Next"; clicked => { root.status = "Find navigation will be connected to the editor engine."; } }
+                Button { text: "×"; clicked => { root.show-find = false; } }
+            }
+        }
+        if root.show-replace : Rectangle {
+            height: 38px;
+            background: #171f2a;
+            HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                spacing: 8px;
+                Text { text: "Replace"; color: #9eabbc; font-size: 11px; vertical-alignment: center; }
+                LineEdit { placeholder-text: "Find"; horizontal-stretch: 1; }
+                LineEdit { placeholder-text: "Replace with"; horizontal-stretch: 1; }
+                Button { text: "Replace"; clicked => { root.status = "Replace will be connected to the editor engine."; } }
+                Button { text: "×"; clicked => { root.show-replace = false; } }
+            }
+        }
+
+        // Main editing surface.
+        Rectangle {
+            background: #0b0e13;
             vertical-stretch: 1;
-
-            Text {
-                text: root.line-number-text;
-                color: #737d8e;
-                font-family: "Consolas";
-                font-size: 14px;
-                horizontal-alignment: right;
-                vertical-alignment: top;
-                width: 44px;
-            }
-
-            TextEdit {
-                text <=> root.editor-text;
-                font-family: "Consolas";
-                font-size: 14px;
-                vertical-stretch: 1;
-                horizontal-stretch: 1;
+            HorizontalLayout {
+                spacing: 0px;
+                Rectangle {
+                    width: 54px;
+                    background: #0e131a;
+                    Text {
+                        text: root.line-number-text;
+                        color: #566477;
+                        font-family: "Consolas";
+                        font-size: root.font-size * 1px;
+                        horizontal-alignment: right;
+                        vertical-alignment: top;
+                        x: 0px;
+                        y: 8px;
+                        width: 43px;
+                    }
+                }
+                Rectangle { width: 1px; background: #202a36; }
+                TextEdit {
+                    text <=> root.editor-text;
+                    font-family: "Consolas";
+                    font-size: root.font-size * 1px;
+                    color: #d5deea;
+                    background: #0b0e13;
+                    wrap: root.word-wrap ? TextWrap.word-wrap : TextWrap.no-wrap;
+                    vertical-stretch: 1;
+                    horizontal-stretch: 1;
+                    edited(text) => { root.is-dirty = true; root.editor-text = text; }
+                }
             }
         }
 
+        // OLED status bar.
         Rectangle {
-            background: #303541;
-            height: 1px;
+            height: 25px;
+            background: #151c25;
+            HorizontalLayout {
+                padding-left: 10px;
+                padding-right: 10px;
+                spacing: 14px;
+                Text { text: root.status; color: #9aa8ba; font-size: 10px; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                Text { text: "UTF-8"; color: #8795a8; font-size: 10px; vertical-alignment: center; }
+                Text { text: "Tab Size: 4"; color: #8795a8; font-size: 10px; vertical-alignment: center; }
+                Rectangle {
+                    width: 88px;
+                    background: language-area.has-hover ? #293747 : #151c25;
+                    Text { text: root.language; color: #c1cad7; font-size: 10px; vertical-alignment: center; horizontal-alignment: center; }
+                    language-area := TouchArea { clicked => { root.language = root.language == "Plain Text" ? "Rust" : root.language == "Rust" ? "Java" : root.language == "Java" ? "Python" : "Plain Text"; } }
+                }
+            }
         }
+    }
 
-        Text {
-            text: root.status;
-            color: #9da7b8;
-            font-size: 12px;
+    // File menu.
+    if root.open-menu == "File" : Rectangle {
+        x: 4px; y: 31px; width: 248px; height: 310px;
+        background: #171d26; border-width: 1px; border-color: #344253;
+        VerticalLayout {
+            padding-top: 5px; padding-bottom: 5px; spacing: 1px;
+            MenuEntry { label: "New File"; shortcut: "Ctrl+N"; activated => { root.menu-action("new"); } }
+            MenuEntry { label: "Open File…"; shortcut: "Ctrl+O"; activated => { root.menu-action("open"); } }
+            MenuEntry { label: "Open Folder…"; activated => { root.menu-action("open-folder"); } }
+            MenuEntry { label: "Open Recent"; activated => { root.menu-action("open-recent"); } }
+            Rectangle { height: 1px; background: #344253; }
+            MenuEntry { label: "Save"; shortcut: "Ctrl+S"; activated => { root.menu-action("save"); } }
+            MenuEntry { label: "Save As…"; shortcut: "Ctrl+Shift+S"; activated => { root.menu-action("save-as"); } }
+            MenuEntry { label: "Save All"; activated => { root.menu-action("save"); } }
+            Rectangle { height: 1px; background: #344253; }
+            MenuEntry { label: "Close File"; shortcut: "Ctrl+W"; activated => { root.menu-action("close-file"); } }
+            MenuEntry { label: "Exit"; activated => { root.menu-action("exit"); } }
         }
+    }
+
+    // Edit menu.
+    if root.open-menu == "Edit" : Rectangle {
+        x: 43px; y: 31px; width: 230px; height: 255px;
+        background: #171d26; border-width: 1px; border-color: #344253;
+        VerticalLayout {
+            padding-top: 5px; padding-bottom: 5px; spacing: 1px;
+            MenuEntry { label: "Undo"; shortcut: "Ctrl+Z"; activated => { root.menu-action("undo"); } }
+            MenuEntry { label: "Redo"; shortcut: "Ctrl+Y"; activated => { root.menu-action("redo"); } }
+            Rectangle { height: 1px; background: #344253; }
+            MenuEntry { label: "Cut"; shortcut: "Ctrl+X"; activated => { root.menu-action("cut"); } }
+            MenuEntry { label: "Copy"; shortcut: "Ctrl+C"; activated => { root.menu-action("copy"); } }
+            MenuEntry { label: "Paste"; shortcut: "Ctrl+V"; activated => { root.menu-action("paste"); } }
+            MenuEntry { label: "Select All"; shortcut: "Ctrl+A"; activated => { root.menu-action("select-all"); } }
+        }
+    }
+
+    if root.open-menu == "View" : Rectangle {
+        x: 230px; y: 31px; width: 230px; height: 170px;
+        background: #171d26; border-width: 1px; border-color: #344253;
+        VerticalLayout {
+            padding-top: 5px; padding-bottom: 5px; spacing: 1px;
+            MenuEntry { label: "Toggle Word Wrap"; activated => { root.menu-action("toggle-wrap"); } }
+            MenuEntry { label: "Zoom In"; shortcut: "Ctrl++"; activated => { root.menu-action("zoom-in"); } }
+            MenuEntry { label: "Zoom Out"; shortcut: "Ctrl+-"; activated => { root.menu-action("zoom-out"); } }
+            MenuEntry { label: "Find"; shortcut: "Ctrl+F"; activated => { root.menu-action("find"); } }
+            MenuEntry { label: "Replace"; shortcut: "Ctrl+H"; activated => { root.menu-action("replace"); } }
+        }
+    }
+
+    // Keyboard shortcuts are handled by Slint and remain local to the app.
+    shortcuts := FocusScope {
+        width: 0px; height: 0px;
+        KeyBinding { keys: @keys(Control + N); activated => { root.menu-action("new"); } }
+        KeyBinding { keys: @keys(Control + O); activated => { root.menu-action("open"); } }
+        KeyBinding { keys: @keys(Control + S); activated => { root.menu-action("save"); } }
+        KeyBinding { keys: @keys(Control + Shift + S); activated => { root.menu-action("save-as"); } }
+        KeyBinding { keys: @keys(Control + F); activated => { root.menu-action("find"); } }
+        KeyBinding { keys: @keys(Control + H); activated => { root.menu-action("replace"); } }
+        KeyBinding { keys: @keys(Control + Plus); activated => { root.menu-action("zoom-in"); } }
+        KeyBinding { keys: @keys(Control + Minus); activated => { root.menu-action("zoom-out"); } }
     }
 }
