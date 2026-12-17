@@ -1,16 +1,37 @@
 # DeftEdit
 
-A lightweight, offline-first native code editor built with Rust and Slint.
+A lightweight, offline-first native desktop text editor built with Rust and Slint.
 
 ## Current status
 
-M2 editor foundation in progress:
-- Native desktop UI using Slint's software renderer
-- Open and save UTF-8 text files using a manually entered path
-- Basic status messages
-- Initial line-number gutter that updates as text changes
+The first desktop-editor UI upgrade is in progress. The current branch includes:
 
-The current gutter is a first implementation and does not yet synchronize its scroll position with the editor. Syntax highlighting, tabs, snippets, native file dialogs, and a dedicated text engine remain planned.
+- OLED-inspired dark application layout
+- File, Edit, Selection, Find, View, Goto, Tools, Project, Preferences, and Help menu headings
+- Hover-highlighted menu tabs, dropdown entries, and toolbar actions
+- Compact New / Open / Save toolbar
+- Current-file path shown as subdued text instead of an editable path box
+- Tab strip with an unsaved-change indicator
+- Native open and Save As dialogs through rfd
+- Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+Shift+S, Ctrl+F, and Ctrl+H handling while the editor has focus
+- New, open, save, and save-as file workflows
+- Dirty-state tracking and save-state indicator
+- Line-number gutter
+- Status bar with encoding, tab-size, and language selector
+- Adjustable editor font size
+- Word-wrap toggle state
+- Find and replace panels (UI foundation; editor selection/replacement engine still pending)
+- Undo/redo menu and toolbar affordances (full menu wiring still pending)
+- Menu entries for common editing and file operations
+- Local-only runtime; no network calls
+
+The editor still uses Slint's standard TextEdit. A dedicated text engine is needed for reliable cursor/line-column reporting, syntax highlighting, multi-cursor editing, robust find/replace, and multi-tab document management. Those are not claimed as complete yet.
+
+## Open-source references
+
+The feature direction is informed by MIT-licensed projects such as [micro](https://github.com/micro-editor/micro) and [Lux Edit](https://github.com/lcajigasm/lux-edit). DeftEdit's current implementation is written for its own Rust + Slint architecture; no source files from those projects have been copied into this repository.
+
+When incorporating third-party code in the future, preserve its required license and copyright notices in the repository.
 
 ## Requirements
 
@@ -19,37 +40,26 @@ The current gutter is a first implementation and does not yet synchronize its sc
 
 ## Build and run
 
-```powershell
-cargo run
-```
+    cargo run
 
 Release build:
 
-```powershell
-cargo build --release
-```
+    cargo build --release
 
 ## Offline behavior
 
-The application itself makes no network requests. Cargo needs network access the first
-time to download dependencies unless they are already cached. Once dependencies are
-cached, builds can use:
+The application itself makes no network requests. Cargo needs network access the first time to download dependencies unless they are already cached. Once dependencies are cached, builds can use:
 
-```powershell
-cargo build --offline
-```
+    cargo build --offline
 
 ## Project layout
 
-```text
-DeftEdit/
-├── Cargo.toml
-├── build.rs
-├── src/main.rs
-└── ui/main.slint
-```
+    DeftEdit/
+    ├── Cargo.toml
+    ├── build.rs
+    ├── src/main.rs
+    └── ui/main.slint
 
-## License
+## Licensing
 
-A project license will be selected before the first public release. Third-party
-dependency licenses must be reviewed separately.
+The project license will be selected before the first public release. Third-party dependency licenses must be reviewed separately.
