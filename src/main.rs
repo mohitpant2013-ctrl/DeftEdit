@@ -175,7 +175,7 @@ fn transform_text(text: &str, action: &str) -> Option<String> {
         "underscores-spaces" => text.replace('_', " "),
         "hyphens-spaces" => text.replace('-', " "),
         "spaces-hyphens" => text.split_whitespace().collect::<Vec<_>>().join("-"),
-        "strip-quotes" => lines.iter().map(|line| line.trim_matches(|c| c=='\\'' || c=='"')).collect::<Vec<_>>().join("\n"),
+        "strip-quotes" => lines.iter().map(|line| line.trim_matches(|c| c == '\'' || c == '"')).collect::<Vec<_>>().join("\n"),
         "wrap-quotes" => lines.iter().map(|line| format!("\"{line}\"")).collect::<Vec<_>>().join("\n"),
         "prefix-hash" => lines.iter().map(|line| format!("# {line}")).collect::<Vec<_>>().join("\n"),
         "prefix-star" => lines.iter().map(|line| format!("* {line}")).collect::<Vec<_>>().join("\n"),
@@ -184,6 +184,7 @@ fn transform_text(text: &str, action: &str) -> Option<String> {
         "remove-parentheses" => text.chars().filter(|c| *c!='(' && *c!=')').collect(),
         "remove-brackets" => text.chars().filter(|c| *c!='[' && *c!=']').collect(),
         "remove-braces" => text.chars().filter(|c| *c!='{' && *c!='}').collect(),
+        "normalize-nbsp" => text.replace('\u{00a0}', " "),
         _ => return None,
     };
     Some(result)
