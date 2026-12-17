@@ -20,33 +20,6 @@ component MenuTab inherits Rectangle {
         clicked => { root.clicked(); }
     }
 
-    if root.open-menu == "Text" : Rectangle {
-        x: 365px; y: 31px; width: 265px; height: 590px;
-        background: #171d26; border-width: 1px; border-color: #344253;
-        VerticalLayout {
-            padding-top: 5px; padding-bottom: 5px; spacing: 1px;
-            MenuEntry { label: "Normalize Line Endings to LF"; activated => { root.menu-action("transform:normalize-lf"); } }
-            MenuEntry { label: "Normalize Line Endings to CRLF"; activated => { root.menu-action("transform:normalize-crlf"); } }
-            MenuEntry { label: "Remove UTF-8 BOM"; activated => { root.menu-action("transform:remove-bom"); } }
-            MenuEntry { label: "Add UTF-8 BOM"; activated => { root.menu-action("transform:add-bom"); } }
-            MenuEntry { label: "Tabs to 2 Spaces"; activated => { root.menu-action("transform:tabs-2"); } }
-            MenuEntry { label: "Tabs to 8 Spaces"; activated => { root.menu-action("transform:tabs-8"); } }
-            MenuEntry { label: "Two Spaces to Tabs"; activated => { root.menu-action("transform:spaces-2-tabs"); } }
-            MenuEntry { label: "Collapse Horizontal Whitespace"; activated => { root.menu-action("transform:collapse-horizontal"); } }
-            MenuEntry { label: "Wrap Text at 80 Columns"; activated => { root.menu-action("transform:wrap-80"); } }
-            MenuEntry { label: "Wrap Text at 100 Columns"; activated => { root.menu-action("transform:wrap-100"); } }
-            MenuEntry { label: "Unwrap Paragraphs"; activated => { root.menu-action("transform:unwrap-paragraphs"); } }
-            MenuEntry { label: "Indent by 2 Spaces"; activated => { root.menu-action("transform:indent-2"); } }
-            MenuEntry { label: "Indent by 8 Spaces"; activated => { root.menu-action("transform:indent-8"); } }
-            MenuEntry { label: "Remove All Leading Indent"; activated => { root.menu-action("transform:remove-indent"); } }
-            MenuEntry { label: "Remove Common Indentation"; activated => { root.menu-action("transform:remove-common-indent"); } }
-            MenuEntry { label: "Prefix Lines with //"; activated => { root.menu-action("transform:prefix-comment"); } }
-            MenuEntry { label: "Prefix Lines with Markdown Quote"; activated => { root.menu-action("transform:prefix-quote"); } }
-            MenuEntry { label: "Strip HTML Tags"; activated => { root.menu-action("transform:strip-html-tags"); } }
-            MenuEntry { label: "Escape HTML"; activated => { root.menu-action("transform:html-escape"); } }
-            MenuEntry { label: "Unescape HTML"; activated => { root.menu-action("transform:html-unescape"); } }
-        }
-    }
 
 }
 
@@ -209,9 +182,15 @@ export component MainWindow inherits Window {
                         spacing: 7px;
                         Text { text: root.is-dirty ? "●" : " "; color: #e3b45d; font-size: 9px; vertical-alignment: center; }
                         Text { text: root.file-path == "" ? "Untitled" : root.file-path; color: #dce3ed; font-size: 11px; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
-                        Text { text: "×"; color: #8290a2; font-size: 14px; vertical-alignment: center; }
+                        Rectangle {
+                            width: 24px; height: 24px;
+                            background: close-tab-area.has-hover ? #3a252a : #0b0e13;
+                            Text { text: "×"; color: close-tab-area.has-hover ? #ffb4b4 : #8290a2; font-size: 16px; horizontal-alignment: center; vertical-alignment: center; }
+                            close-tab-area := TouchArea { clicked => { root.menu-action("close-file"); } }
+                        }
                     }
                 }
+                ToolbarAction { label: "+"; clicked => { root.menu-action("new"); } }
                 Rectangle { horizontal-stretch: 1; background: #10151c; }
             }
         }
@@ -502,6 +481,36 @@ export component MainWindow inherits Window {
             MenuEntry { label: "Remove Parentheses"; activated => { root.menu-action("transform:remove-parentheses"); } }
             MenuEntry { label: "Remove Square Brackets"; activated => { root.menu-action("transform:remove-brackets"); } }
             MenuEntry { label: "Remove Curly Braces"; activated => { root.menu-action("transform:remove-braces"); } }
+            MenuEntry { label: "Normalize Non-breaking Spaces"; activated => { root.menu-action("transform:normalize-nbsp"); } }
+        }
+    }
+
+
+    if root.open-menu == "Text" : Rectangle {
+        x: 365px; y: 31px; width: 265px; height: 590px;
+        background: #171d26; border-width: 1px; border-color: #344253;
+        VerticalLayout {
+            padding-top: 5px; padding-bottom: 5px; spacing: 1px;
+            MenuEntry { label: "Normalize Line Endings to LF"; activated => { root.menu-action("transform:normalize-lf"); } }
+            MenuEntry { label: "Normalize Line Endings to CRLF"; activated => { root.menu-action("transform:normalize-crlf"); } }
+            MenuEntry { label: "Remove UTF-8 BOM"; activated => { root.menu-action("transform:remove-bom"); } }
+            MenuEntry { label: "Add UTF-8 BOM"; activated => { root.menu-action("transform:add-bom"); } }
+            MenuEntry { label: "Tabs to 2 Spaces"; activated => { root.menu-action("transform:tabs-2"); } }
+            MenuEntry { label: "Tabs to 8 Spaces"; activated => { root.menu-action("transform:tabs-8"); } }
+            MenuEntry { label: "Two Spaces to Tabs"; activated => { root.menu-action("transform:spaces-2-tabs"); } }
+            MenuEntry { label: "Collapse Horizontal Whitespace"; activated => { root.menu-action("transform:collapse-horizontal"); } }
+            MenuEntry { label: "Wrap Text at 80 Columns"; activated => { root.menu-action("transform:wrap-80"); } }
+            MenuEntry { label: "Wrap Text at 100 Columns"; activated => { root.menu-action("transform:wrap-100"); } }
+            MenuEntry { label: "Unwrap Paragraphs"; activated => { root.menu-action("transform:unwrap-paragraphs"); } }
+            MenuEntry { label: "Indent by 2 Spaces"; activated => { root.menu-action("transform:indent-2"); } }
+            MenuEntry { label: "Indent by 8 Spaces"; activated => { root.menu-action("transform:indent-8"); } }
+            MenuEntry { label: "Remove All Leading Indent"; activated => { root.menu-action("transform:remove-indent"); } }
+            MenuEntry { label: "Remove Common Indentation"; activated => { root.menu-action("transform:remove-common-indent"); } }
+            MenuEntry { label: "Prefix Lines with //"; activated => { root.menu-action("transform:prefix-comment"); } }
+            MenuEntry { label: "Prefix Lines with Markdown Quote"; activated => { root.menu-action("transform:prefix-quote"); } }
+            MenuEntry { label: "Strip HTML Tags"; activated => { root.menu-action("transform:strip-html-tags"); } }
+            MenuEntry { label: "Escape HTML"; activated => { root.menu-action("transform:html-escape"); } }
+            MenuEntry { label: "Unescape HTML"; activated => { root.menu-action("transform:html-unescape"); } }
         }
     }
 
