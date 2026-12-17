@@ -118,7 +118,8 @@ export component MainWindow inherits Window {
                 MenuTab { label: "File"; active: root.open-menu == "File"; clicked => { root.open-menu = root.open-menu == "File" ? "" : "File"; } }
                 MenuTab { label: "Edit"; active: root.open-menu == "Edit"; clicked => { root.open-menu = root.open-menu == "Edit" ? "" : "Edit"; } }
                 MenuTab { label: "Selection"; active: root.open-menu == "Selection"; clicked => { root.open-menu = root.open-menu == "Selection" ? "" : "Selection"; } }
-                MenuTab { label: "Format"; active: root.open-menu == "Format"; clicked => { root.open-menu = root.open-menu == "Format" ? "" : "Format"; } }\n                MenuTab { label: "Find"; active: root.open-menu == "Find"; clicked => { root.open-menu = root.open-menu == "Find" ? "" : "Find"; } }
+                MenuTab { label: "Format"; active: root.open-menu == "Format"; clicked => { root.open-menu = root.open-menu == "Format" ? "" : "Format"; } }
+                MenuTab { label: "Find"; active: root.open-menu == "Find"; clicked => { root.open-menu = root.open-menu == "Find" ? "" : "Find"; } }
                 MenuTab { label: "View"; active: root.open-menu == "View"; clicked => { root.open-menu = root.open-menu == "View" ? "" : "View"; } }
                 MenuTab { label: "Goto"; active: root.open-menu == "Goto"; clicked => { root.open-menu = root.open-menu == "Goto" ? "" : "Goto"; } }
                 MenuTab { label: "Tools"; active: root.open-menu == "Tools"; clicked => { root.open-menu = root.open-menu == "Tools" ? "" : "Tools"; } }
@@ -178,7 +179,7 @@ export component MainWindow inherits Window {
                         Text { text: "×"; color: #8290a2; font-size: 14px; vertical-alignment: center; }
                     }
                 }
-                Rectangle { horizontal-stretch: 1px; background: #10151c; }
+                Rectangle { horizontal-stretch: 1; background: #10151c; }
             }
         }
 
@@ -354,6 +355,49 @@ export component MainWindow inherits Window {
             MenuEntry { label: "Zoom Out"; shortcut: "Ctrl+-"; activated => { root.menu-action("zoom-out"); } }
             MenuEntry { label: "Find"; shortcut: "Ctrl+F"; activated => { root.menu-action("find"); } }
             MenuEntry { label: "Replace"; shortcut: "Ctrl+H"; activated => { root.menu-action("replace"); } }
+        }
+    }
+
+
+    if root.open-menu == "Format" : Rectangle {
+        x: 325px; y: 31px; width: 250px; height: 560px;
+        background: #171d26; border-width: 1px; border-color: #344253;
+        VerticalLayout {
+            padding-top: 5px; padding-bottom: 5px; spacing: 1px;
+            MenuEntry { label: "Trim Trailing Whitespace"; activated => { root.menu-action("transform:trim-trailing"); } }
+            MenuEntry { label: "Trim Leading Whitespace"; activated => { root.menu-action("transform:trim-leading"); } }
+            MenuEntry { label: "Trim Document"; activated => { root.menu-action("transform:trim-document"); } }
+            MenuEntry { label: "Remove Blank Lines"; activated => { root.menu-action("transform:remove-blank"); } }
+            MenuEntry { label: "Collapse Blank Lines"; activated => { root.menu-action("transform:collapse-blank"); } }
+            MenuEntry { label: "Remove Duplicate Lines"; activated => { root.menu-action("transform:remove-duplicates"); } }
+            MenuEntry { label: "Sort Lines A to Z"; activated => { root.menu-action("transform:sort-lines"); } }
+            MenuEntry { label: "Sort Lines Z to A"; activated => { root.menu-action("transform:sort-desc"); } }
+            MenuEntry { label: "Sort Lines Ignore Case"; activated => { root.menu-action("transform:sort-insensitive"); } }
+            MenuEntry { label: "Reverse Line Order"; activated => { root.menu-action("transform:reverse-lines"); } }
+            MenuEntry { label: "UPPERCASE"; activated => { root.menu-action("transform:uppercase"); } }
+            MenuEntry { label: "lowercase"; activated => { root.menu-action("transform:lowercase"); } }
+            MenuEntry { label: "Toggle Case"; activated => { root.menu-action("transform:toggle-case"); } }
+            MenuEntry { label: "Tabs to 4 Spaces"; activated => { root.menu-action("transform:tabs-spaces"); } }
+            MenuEntry { label: "4 Spaces to Tabs"; activated => { root.menu-action("transform:spaces-tabs"); } }
+            MenuEntry { label: "Indent All Lines"; activated => { root.menu-action("transform:indent-all"); } }
+            MenuEntry { label: "Unindent All Lines"; activated => { root.menu-action("transform:unindent-all"); } }
+            MenuEntry { label: "Join All Lines"; activated => { root.menu-action("transform:join-lines"); } }
+            MenuEntry { label: "Add Final Newline"; activated => { root.menu-action("transform:add-final-newline"); } }
+            MenuEntry { label: "Remove Final Newline"; activated => { root.menu-action("transform:remove-final-newline"); } }
+            MenuEntry { label: "Duplicate Document"; activated => { root.menu-action("transform:duplicate-document"); } }
+            MenuEntry { label: "Number Every Line"; activated => { root.menu-action("transform:number-lines"); } }
+            MenuEntry { label: "Remove Trailing Blank Lines"; activated => { root.menu-action("transform:remove-trailing-blank"); } }
+            MenuEntry { label: "Ensure Final Blank Line"; activated => { root.menu-action("transform:ensure-final-blank"); } }
+            MenuEntry { label: "Deduplicate and Sort"; activated => { root.menu-action("transform:dedupe-sort"); } }
+        }
+    }
+    if root.open-menu == "Tools" : Rectangle {
+        x: 265px; y: 31px; width: 230px; height: 70px;
+        background: #171d26; border-width: 1px; border-color: #344253;
+        VerticalLayout {
+            padding-top: 5px; padding-bottom: 5px; spacing: 1px;
+            MenuEntry { label: "Document Statistics"; activated => { root.menu-action("stats"); } }
+            MenuEntry { label: "Clear Document"; activated => { root.menu-action("clear"); } }
         }
     }
 
