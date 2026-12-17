@@ -40,11 +40,13 @@ fn main() -> Result<(), slint::PlatformError> {
         let Some(ui) = weak.upgrade() else { return };
         if let Some(path) = FileDialog::new()
             .set_title("Open file")
-            .add_filter("Text and source files", &[
-                "txt", "md", "rs", "toml", "json", "yaml", "yml", "py", "java",
-                "js", "ts", "html", "css", "c", "h", "cpp", "hpp", "cs", "go",
-                "xml", "ini", "bat", "sh"
-            ])
+            .add_filter(
+                "Text and source files",
+                &[
+                    "txt", "md", "rs", "toml", "json", "yaml", "yml", "py", "java", "js", "ts",
+                    "html", "css", "c", "h", "cpp", "hpp", "cs", "go", "xml", "ini", "bat", "sh",
+                ],
+            )
             .pick_file()
         {
             match fs::read_to_string(&path) {
@@ -106,12 +108,18 @@ fn main() -> Result<(), slint::PlatformError> {
                 "toggle-wrap" => {
                     let next = !ui.get_word_wrap();
                     ui.set_word_wrap(next);
-                    ui.set_status(if next { "Word wrap enabled".into() } else { "Word wrap disabled".into() });
+                    ui.set_status(if next {
+                        "Word wrap enabled".into()
+                    } else {
+                        "Word wrap disabled".into()
+                    });
                 }
                 "zoom-in" => ui.set_font_size((ui.get_font_size() + 1.0).min(28.0)),
                 "zoom-out" => ui.set_font_size((ui.get_font_size() - 1.0).max(9.0)),
                 "close-menu" => {}
-                _ => ui.set_status(format!("{} is planned for the next editor pass", action).into()),
+                _ => {
+                    ui.set_status(format!("{} is planned for the next editor pass", action).into())
+                }
             }
         }
     });
