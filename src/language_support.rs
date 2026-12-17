@@ -1,6 +1,6 @@
 use std::path::Path;
 
-pub const LANGUAGE_COUNT: usize = 81;
+pub const LANGUAGE_COUNT: usize = 80;
 
 static LANGUAGES: &[(&str, &[&str])] = &[
     ("Python", &["py", "pyw"]),
@@ -83,7 +83,6 @@ static LANGUAGES: &[(&str, &[&str])] = &[
     ("Lisp", &["lisp", "l"]),
     ("Scheme", &["scm"]),
     ("WebAssembly Text", &["wat"]),
-    ("GDScript", &["gd"]),
 ];
 
 pub fn language_for_path(path: &Path) -> &'static str {
