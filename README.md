@@ -23,6 +23,11 @@ The first desktop-editor UI upgrade is in progress. The current branch includes:
 - Find and replace panels (UI foundation; editor selection/replacement engine still pending)
 - Undo/redo menu and toolbar affordances (full menu wiring still pending)
 - Menu entries for common editing and file operations
+- Native folder picker and lightweight folder explorer sidebar
+- Ctrl+B explorer visibility toggle
+- Toggleable line-number gutter
+- Reopen most recently opened/saved file during the current session
+- Automatic language label detection from common file extensions
 - Local-only runtime; no network calls
 
 The editor still uses Slint's standard TextEdit. A dedicated text engine is needed for reliable cursor/line-column reporting, syntax highlighting, multi-cursor editing, robust find/replace, and multi-tab document management. Those are not claimed as complete yet.
