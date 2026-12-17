@@ -137,8 +137,8 @@ export component MainWindow inherits Window {
                 ToolbarAction { label: "Open"; clicked => { root.menu-action("open"); } }
                 ToolbarAction { label: "Save"; clicked => { root.menu-action("save"); } }
                 Rectangle { width: 1px; height: 18px; background: #303a48; vertical-alignment: center; }
-                ToolbarAction { label: "Undo"; clicked => { root.menu-action("undo"); } }
-                ToolbarAction { label: "Redo"; clicked => { root.menu-action("redo"); } }
+                ToolbarAction { label: "Undo"; clicked => { editor.undo(); } }
+                ToolbarAction { label: "Redo"; clicked => { editor.redo(); } }
                 Rectangle { horizontal-stretch: 1px; background: #151b23; }
                 Text {
                     text: root.file-path == "" ? "Untitled" : root.file-path;
@@ -227,7 +227,7 @@ export component MainWindow inherits Window {
                     }
                 }
                 Rectangle { width: 1px; background: #202a36; }
-                TextEdit {
+                editor := TextEdit {
                     text <=> root.editor-text;
                     font-family: "Consolas";
                     font-size: root.font-size * 1px;
@@ -236,11 +236,11 @@ export component MainWindow inherits Window {
                     horizontal-stretch: 1;
                     edited(text) => { root.is-dirty = true; root.editor-text = text; }
                     key-pressed(event) => {
-                        if event.modifiers.control && event.text == "s" {
-                            root.menu-action("save");
-                            accept
-                        } else if event.modifiers.control && event.modifiers.shift && event.text == "s" {
+                        if event.modifiers.control && event.modifiers.shift && event.text == "s" {
                             root.menu-action("save-as");
+                            accept
+                        } else if event.modifiers.control && event.text == "s" {
+                            root.menu-action("save");
                             accept
                         } else if event.modifiers.control && event.text == "o" {
                             root.menu-action("open");
@@ -309,13 +309,13 @@ export component MainWindow inherits Window {
         background: #171d26; border-width: 1px; border-color: #344253;
         VerticalLayout {
             padding-top: 5px; padding-bottom: 5px; spacing: 1px;
-            MenuEntry { label: "Undo"; shortcut: "Ctrl+Z"; activated => { root.menu-action("undo"); } }
-            MenuEntry { label: "Redo"; shortcut: "Ctrl+Y"; activated => { root.menu-action("redo"); } }
+            MenuEntry { label: "Undo"; shortcut: "Ctrl+Z"; activated => { editor.undo(); root.open-menu = ""; } }
+            MenuEntry { label: "Redo"; shortcut: "Ctrl+Y"; activated => { editor.redo(); root.open-menu = ""; } }
             Rectangle { height: 1px; background: #344253; }
-            MenuEntry { label: "Cut"; shortcut: "Ctrl+X"; activated => { root.menu-action("cut"); } }
-            MenuEntry { label: "Copy"; shortcut: "Ctrl+C"; activated => { root.menu-action("copy"); } }
-            MenuEntry { label: "Paste"; shortcut: "Ctrl+V"; activated => { root.menu-action("paste"); } }
-            MenuEntry { label: "Select All"; shortcut: "Ctrl+A"; activated => { root.menu-action("select-all"); } }
+            MenuEntry { label: "Cut"; shortcut: "Ctrl+X"; activated => { editor.cut(); root.open-menu = ""; } }
+            MenuEntry { label: "Copy"; shortcut: "Ctrl+C"; activated => { editor.copy(); root.open-menu = ""; } }
+            MenuEntry { label: "Paste"; shortcut: "Ctrl+V"; activated => { editor.paste(); root.open-menu = ""; } }
+            MenuEntry { label: "Select All"; shortcut: "Ctrl+A"; activated => { editor.select-all(); root.open-menu = ""; } }
         }
     }
 
