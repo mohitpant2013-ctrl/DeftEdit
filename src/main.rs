@@ -1,3 +1,6 @@
+mod editor_tools;
+mod snippets;
+
 slint::include_modules!();
 
 use rfd::FileDialog;
@@ -185,7 +188,7 @@ fn transform_text(text: &str, action: &str) -> Option<String> {
         "remove-brackets" => text.chars().filter(|c| *c!='[' && *c!=']').collect(),
         "remove-braces" => text.chars().filter(|c| *c!='{' && *c!='}').collect(),
         "normalize-nbsp" => text.replace('\u{00a0}', " "),
-        _ => return None,
+        _ => return crate::editor_tools::transform(text, action),
     };
     Some(result)
 }
@@ -455,6 +458,27 @@ fn main() -> Result<(), slint::PlatformError> {
                         ui.set_status(format!("Applied text operation: {key}").into());
                     } else {
                         ui.set_status(format!("Unknown text operation: {key}").into());
+                    }
+                }
+                value if value.starts_with("keywords:") => {
+                    let language = value.strip_prefix("keywords:").unwrap_or("");
+                    let words = snippets::keywords(language);
+                    ui.set_editor_text(words.replace(' ', "\\n").into());
+                    ui.set_is_dirty(true);
+                    ui.set_status(format!("{language} keyword catalog loaded").into());
+                }
+                value if value.starts_with("snippet:") => {
+                    let mut parts = value.splitn(3, ':');
+                    let _ = parts.next();
+                    let language = parts.next().unwrap_or("");
+                    let name = parts.next().unwrap_or("");
+                    if let Some(template) = snippets::snippet(language, name) {
+                        let mut text = ui.get_editor_text().to_string();
+                        if !text.is_empty() && !text.ends_with('\n') { text.push('\n'); }
+                        text.push_str(template);
+                        ui.set_editor_text(text.into());
+                        ui.set_is_dirty(true);
+                        ui.set_status(format!("{language} snippet inserted: {name}").into());
                     }
                 }
                 "close-menu" => {}
