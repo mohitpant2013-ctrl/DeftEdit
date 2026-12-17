@@ -93,6 +93,8 @@ export component MainWindow inherits Window {
     in-out property <string> folder-entries: "";
     in-out property <bool> show-sidebar: false;
     in-out property <bool> show-line-numbers: true;
+    in-out property <string> completion-suggestions: "";
+    in-out property <bool> completion-visible: false;
 
     callback open-file();
     callback open-folder();
@@ -101,6 +103,8 @@ export component MainWindow inherits Window {
     callback new-file();
     callback update-line-numbers(string);
     callback menu-action(string);
+    callback request-completions(string);
+    callback accept-completion();
 
     changed editor-text => {
         root.update-line-numbers(root.editor-text);
@@ -251,6 +255,17 @@ export component MainWindow inherits Window {
             }
         }
 
+        if root.completion-visible : Rectangle {
+            height: 54px;
+            background: #141c27;
+            HorizontalLayout {
+                padding-left: 12px; padding-right: 12px; spacing: 10px;
+                Text { text: "COMPLETE"; color: #7ea8d8; font-size: 10px; vertical-alignment: center; }
+                Text { text: root.completion-suggestions; color: #d3deeb; font-size: 11px; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                Text { text: "Tab to accept"; color: #8795a8; font-size: 10px; vertical-alignment: center; }
+            }
+        }
+
         // Main editing surface.
         Rectangle {
             background: #0b0e13;
@@ -294,10 +309,13 @@ export component MainWindow inherits Window {
                     wrap: root.word-wrap ? TextWrap.word-wrap : TextWrap.no-wrap;
                     vertical-stretch: 1;
                     horizontal-stretch: 1;
-                    edited(text) => { root.is-dirty = true; root.editor-text = text; }
+                    edited(text) => { root.is-dirty = true; root.editor-text = text; root.request-completions(text); }
                     key-pressed(event) => {
                         if event.modifiers.control && event.modifiers.shift && event.text == "s" {
                             root.menu-action("save-as");
+                            accept
+                        } else if event.text == "Tab" && root.completion-visible {
+                            root.accept-completion();
                             accept
                         } else if event.modifiers.control && event.text == "s" {
                             root.menu-action("save");
