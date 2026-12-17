@@ -12,14 +12,32 @@ fn line_numbers(text: &str) -> String {
         .join("\n")
 }
 
-
 fn language_for_path(path: &Path) -> &'static str {
-    match path.extension().and_then(|value| value.to_str()).unwrap_or("").to_ascii_lowercase().as_str() {
-        "rs" => "Rust", "java" => "Java", "py" => "Python", "js" | "jsx" => "JavaScript",
-        "ts" | "tsx" => "TypeScript", "c" | "h" => "C", "cpp" | "hpp" | "cc" => "C++",
-        "cs" => "C#", "go" => "Go", "html" | "htm" => "HTML", "css" => "CSS",
-        "json" => "JSON", "toml" => "TOML", "md" => "Markdown", "xml" => "XML",
-        "yml" | "yaml" => "YAML", "sh" => "Shell", _ => "Plain Text",
+    match path
+        .extension()
+        .and_then(|value| value.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase()
+        .as_str()
+    {
+        "rs" => "Rust",
+        "java" => "Java",
+        "py" => "Python",
+        "js" | "jsx" => "JavaScript",
+        "ts" | "tsx" => "TypeScript",
+        "c" | "h" => "C",
+        "cpp" | "hpp" | "cc" => "C++",
+        "cs" => "C#",
+        "go" => "Go",
+        "html" | "htm" => "HTML",
+        "css" => "CSS",
+        "json" => "JSON",
+        "toml" => "TOML",
+        "md" => "Markdown",
+        "xml" => "XML",
+        "yml" | "yaml" => "YAML",
+        "sh" => "Shell",
+        _ => "Plain Text",
     }
 }
 
@@ -65,7 +83,9 @@ fn main() -> Result<(), slint::PlatformError> {
 
     let weak = window.as_weak();
     window.on_open_file(move || {
-        let Some(ui) = weak.upgrade() else { return };
+        let Some(ui) = weak.upgrade() else {
+            return;
+        };
         if let Some(path) = FileDialog::new()
             .set_title("Open file")
             .add_filter(
@@ -83,7 +103,9 @@ fn main() -> Result<(), slint::PlatformError> {
 
     let weak = window.as_weak();
     window.on_save_file(move || {
-        let Some(ui) = weak.upgrade() else { return };
+        let Some(ui) = weak.upgrade() else {
+            return;
+        };
         let current = ui.get_file_path().to_string();
         if current.trim().is_empty() {
             if let Some(path) = FileDialog::new().set_title("Save file as").save_file() {
@@ -96,16 +118,19 @@ fn main() -> Result<(), slint::PlatformError> {
 
     let weak = window.as_weak();
     window.on_save_as(move || {
-        let Some(ui) = weak.upgrade() else { return };
+        let Some(ui) = weak.upgrade() else {
+            return;
+        };
         if let Some(path) = FileDialog::new().set_title("Save file as").save_file() {
             save_to_path(&ui, path);
         }
     });
 
-
     let weak = window.as_weak();
     window.on_open_folder(move || {
-        let Some(ui) = weak.upgrade() else { return };
+        let Some(ui) = weak.upgrade() else {
+            return;
+        };
         if let Some(folder) = FileDialog::new().set_title("Open folder").pick_folder() {
             let mut entries = match fs::read_dir(&folder) {
                 Ok(items) => items.filter_map(Result::ok).collect::<Vec<_>>(),
@@ -115,10 +140,18 @@ fn main() -> Result<(), slint::PlatformError> {
                 }
             };
             entries.sort_by_key(|entry| entry.file_name().to_string_lossy().to_lowercase());
-            let listing = entries.iter().map(|entry| {
-                let name = entry.file_name().to_string_lossy().to_string();
-                if entry.path().is_dir() { format!("▸ {name}/") } else { format!("  {name}") }
-            }).collect::<Vec<_>>().join("\\n");
+            let listing = entries
+                .iter()
+                .map(|entry| {
+                    let name = entry.file_name().to_string_lossy().to_string();
+                    if entry.path().is_dir() {
+                        format!("▸ {name}/")
+                    } else {
+                        format!("  {name}")
+                    }
+                })
+                .collect::<Vec<_>>()
+                .join("\n");
             ui.set_folder_path(folder.to_string_lossy().to_string().into());
             ui.set_folder_entries(listing.into());
             ui.set_show_sidebar(true);
@@ -147,11 +180,16 @@ fn main() -> Result<(), slint::PlatformError> {
                 "open-folder" => ui.invoke_open_folder(),
                 "open-recent" => {
                     let recent = ui.get_recent_file().to_string();
-                    if !recent.is_empty() { open_path(&ui, PathBuf::from(recent)); }
-                    else { ui.set_status("No recent file in this session.".into()); }
+                    if !recent.is_empty() {
+                        open_path(&ui, PathBuf::from(recent));
+                    } else {
+                        ui.set_status("No recent file in this session.".into());
+                    }
                 }
                 "toggle-sidebar" => ui.set_show_sidebar(!ui.get_show_sidebar()),
-                "toggle-line-numbers" => ui.set_show_line_numbers(!ui.get_show_line_numbers()),
+                "toggle-line-numbers" => {
+                    ui.set_show_line_numbers(!ui.get_show_line_numbers())
+                }
                 "close-file" => {
                     ui.set_editor_text("".into());
                     ui.set_file_path("".into());
