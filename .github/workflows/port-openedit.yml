@@ -1,0 +1,61 @@
+name: Port OpenEdit Rust workspace into DeftEdit
+
+on:
+  push:
+    branches: [openedit-port]
+
+permissions:
+  contents: write
+
+jobs:
+  port-and-build:
+    if: ${{ !contains(github.event.head_commit.message, '[port-generated]') }}
+    runs-on: windows-latest
+    steps:
+      - name: Check out DeftEdit migration branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Fetch upstream Rust editor
+        run: git clone --depth 1 https://github.com/KevinKickass/OpenEdit.git upstream-openedit
+
+      - name: Port and apply DeftEdit branding
+        run: python scripts/port_openedit.py
+
+      - name: Remove temporary upstream checkout
+        run: Remove-Item -Recurse -Force upstream-openedit
+        shell: pwsh
+
+      - name: Commit the port to the migration branch
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Port OpenEdit Rust editor and apply DeftEdit branding [port-generated]"
+          git push origin HEAD:openedit-port
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build DeftEdit release binary
+        run: cargo build --release
+
+      - name: Run Rust workspace tests
+        run: cargo test --workspace
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeftEdit-windows-x64
+          path: target/release/deftedit.exe
+          if-no-files-found: error
