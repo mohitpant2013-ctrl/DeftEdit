@@ -153,6 +153,9 @@ export component MainWindow inherits Window {
                 MenuTab { label: "View"; active: root.open-menu == "View"; clicked => { root.open-menu = root.open-menu == "View" ? "" : "View"; } }
                 MenuTab { label: "Goto"; active: root.open-menu == "Goto"; clicked => { root.open-menu = root.open-menu == "Goto" ? "" : "Goto"; } }
                 MenuTab { label: "Tools"; active: root.open-menu == "Tools"; clicked => { root.open-menu = root.open-menu == "Tools" ? "" : "Tools"; } }
+                MenuTab { label: "Case"; active: root.open-menu == "Case"; clicked => { root.open-menu = root.open-menu == "Case" ? "" : "Case"; } }
+                MenuTab { label: "Lines"; active: root.open-menu == "Lines"; clicked => { root.open-menu = root.open-menu == "Lines" ? "" : "Lines"; } }
+                MenuTab { label: "Whitespace"; active: root.open-menu == "Whitespace"; clicked => { root.open-menu = root.open-menu == "Whitespace" ? "" : "Whitespace"; } }
                 MenuTab { label: "Project"; active: root.open-menu == "Project"; clicked => { root.open-menu = root.open-menu == "Project" ? "" : "Project"; } }
                 MenuTab { label: "Preferences"; active: root.open-menu == "Preferences"; clicked => { root.open-menu = root.open-menu == "Preferences" ? "" : "Preferences"; } }
                 MenuTab { label: "Help"; active: root.open-menu == "Help"; clicked => { root.open-menu = root.open-menu == "Help" ? "" : "Help"; } }
@@ -444,6 +447,61 @@ export component MainWindow inherits Window {
             MenuEntry { label: "Remove Leading Empty Lines"; activated => { root.menu-action("transform:remove-leading-empty"); } }
             MenuEntry { label: "Remove Trailing Empty Lines"; activated => { root.menu-action("transform:remove-trailing-empty"); } }
             MenuEntry { label: "Collapse Repeated Spaces"; activated => { root.menu-action("transform:collapse-spaces"); } }
+        }
+    }
+
+
+    if root.open-menu == "Case" : Rectangle {
+        x: 610px; y: 31px; width: 245px; height: 320px;
+        background: #171d26; border-width: 1px; border-color: #344253;
+        VerticalLayout {
+            padding-top: 5px; padding-bottom: 5px; spacing: 1px;
+            MenuEntry { label: "Title Case"; activated => { root.menu-action("transform:title-case"); } }
+            MenuEntry { label: "Sentence case"; activated => { root.menu-action("transform:sentence-case"); } }
+            MenuEntry { label: "snake_case"; activated => { root.menu-action("transform:snake-case"); } }
+            MenuEntry { label: "kebab-case"; activated => { root.menu-action("transform:kebab-case"); } }
+            MenuEntry { label: "camelCase"; activated => { root.menu-action("transform:camel-case"); } }
+            MenuEntry { label: "PascalCase"; activated => { root.menu-action("transform:pascal-case"); } }
+            MenuEntry { label: "CONSTANT_CASE"; activated => { root.menu-action("transform:constant-case"); } }
+            MenuEntry { label: "Sort Words A–Z"; activated => { root.menu-action("transform:sort-words"); } }
+            MenuEntry { label: "Reverse Word Order"; activated => { root.menu-action("transform:reverse-words"); } }
+            MenuEntry { label: "Unique Words"; activated => { root.menu-action("transform:unique-words"); } }
+        }
+    }
+    if root.open-menu == "Lines" : Rectangle {
+        x: 665px; y: 31px; width: 245px; height: 320px;
+        background: #171d26; border-width: 1px; border-color: #344253;
+        VerticalLayout {
+            padding-top: 5px; padding-bottom: 5px; spacing: 1px;
+            MenuEntry { label: "Sort by Line Length"; activated => { root.menu-action("transform:sort-by-length"); } }
+            MenuEntry { label: "Duplicate First Line"; activated => { root.menu-action("transform:duplicate-first-line"); } }
+            MenuEntry { label: "Duplicate Last Line"; activated => { root.menu-action("transform:duplicate-last-line"); } }
+            MenuEntry { label: "Remove First Line"; activated => { root.menu-action("transform:remove-first-line"); } }
+            MenuEntry { label: "Remove Last Line"; activated => { root.menu-action("transform:remove-last-line"); } }
+            MenuEntry { label: "Swap Adjacent Line Pairs"; activated => { root.menu-action("transform:swap-line-pairs"); } }
+            MenuEntry { label: "Prefix Lines with #"; activated => { root.menu-action("transform:prefix-hash"); } }
+            MenuEntry { label: "Prefix Lines with *"; activated => { root.menu-action("transform:prefix-star"); } }
+            MenuEntry { label: "Append Semicolon"; activated => { root.menu-action("transform:suffix-semicolon"); } }
+            MenuEntry { label: "Append Comma"; activated => { root.menu-action("transform:suffix-comma"); } }
+        }
+    }
+    if root.open-menu == "Whitespace" : Rectangle {
+        x: 735px; y: 31px; width: 245px; height: 380px;
+        background: #171d26; border-width: 1px; border-color: #344253;
+        VerticalLayout {
+            padding-top: 5px; padding-bottom: 5px; spacing: 1px;
+            MenuEntry { label: "Tabs to 1 Space"; activated => { root.menu-action("transform:tabs-1"); } }
+            MenuEntry { label: "Tabs to 3 Spaces"; activated => { root.menu-action("transform:tabs-3"); } }
+            MenuEntry { label: "Remove All Whitespace"; activated => { root.menu-action("transform:remove-all-whitespace"); } }
+            MenuEntry { label: "Spaces to Underscores"; activated => { root.menu-action("transform:spaces-underscores"); } }
+            MenuEntry { label: "Underscores to Spaces"; activated => { root.menu-action("transform:underscores-spaces"); } }
+            MenuEntry { label: "Hyphens to Spaces"; activated => { root.menu-action("transform:hyphens-spaces"); } }
+            MenuEntry { label: "Spaces to Hyphens"; activated => { root.menu-action("transform:spaces-hyphens"); } }
+            MenuEntry { label: "Strip Surrounding Quotes"; activated => { root.menu-action("transform:strip-quotes"); } }
+            MenuEntry { label: "Wrap Lines in Quotes"; activated => { root.menu-action("transform:wrap-quotes"); } }
+            MenuEntry { label: "Remove Parentheses"; activated => { root.menu-action("transform:remove-parentheses"); } }
+            MenuEntry { label: "Remove Square Brackets"; activated => { root.menu-action("transform:remove-brackets"); } }
+            MenuEntry { label: "Remove Curly Braces"; activated => { root.menu-action("transform:remove-braces"); } }
         }
     }
 
