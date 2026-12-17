@@ -78,3 +78,12 @@ The Format menu now provides 25 whole-document operations: trim leading/trailing
 ## Additional text transformation batch
 
 The Case, Lines, and Whitespace menus add 30 more local text operations: title/sentence case, snake/kebab/camel/Pascal/constant naming conversion, word sorting/reversal/deduplication, line-length sorting, first/last line duplication/removal, adjacent-line swapping, line prefixes/suffix punctuation, tab expansion, whitespace removal, delimiter conversion, quote wrapping/stripping, and bracket removal. These transformations operate on the full current document.
+
+
+## Developer tools and offline snippet packs
+
+- 50+ additional text utilities are exposed through the More 1 and More 2 menus, including line filtering/deduplication, comment stripping, Markdown list formatting, quote conversion, whitespace cleanup, text encoding conversions, character/word statistics, and text wrapping.
+- Dedicated Python, Java, C, Rust, and Shell menus provide reusable starter snippets.
+- Each language menu includes a keyword catalog action. Selecting it appends the language's keyword list to the current document; it does not replace existing content.
+- Snippet templates append to the current document. They are starter templates, not a full language server or context-aware completion engine.
+- All snippet and keyword data is bundled locally; no runtime network access is used.
