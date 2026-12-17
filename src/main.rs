@@ -1,4 +1,5 @@
 mod editor_tools;
+mod extra_features;
 mod snippets;
 mod language_support;
 
@@ -165,7 +166,7 @@ fn transform_text(text: &str, action: &str) -> Option<String> {
         "remove-brackets" => text.chars().filter(|c| *c!='[' && *c!=']').collect(),
         "remove-braces" => text.chars().filter(|c| *c!='{' && *c!='}').collect(),
         "normalize-nbsp" => text.replace('\u{00a0}', " "),
-        _ => return crate::editor_tools::transform(text, action),
+        _ => return crate::editor_tools::transform(text, action).or_else(|| crate::extra_features::transform(text, action)),
     };
     Some(result)
 }
