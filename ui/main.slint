@@ -131,7 +131,10 @@ export component MainWindow inherits Window {
                 MenuTab { label: "Rust"; active: root.open-menu == "Rust"; clicked => { root.open-menu = root.open-menu == "Rust" ? "" : "Rust"; } }
                 MenuTab { label: "Shell"; active: root.open-menu == "Shell"; clicked => { root.open-menu = root.open-menu == "Shell" ? "" : "Shell"; } }
                 MenuTab { label: "More 1"; active: root.open-menu == "More 1"; clicked => { root.open-menu = root.open-menu == "More 1" ? "" : "More 1"; } }
-                MenuTab { label: "More 2"; active: root.open-menu == "More 2"; clicked => { root.open-menu = root.open-menu == "More 2" ? "" : "More 2"; } }
+                MenuTab { label: "More 2"; active: root.open-menu == "More 2"; clicked => { root.open-menu = root.open-menu == "More 2" ? "" : "More 2"; } }                MenuTab { label: "More 3"; active: root.open-menu == "More 3"; clicked => { root.open-menu = root.open-menu == "More 3" ? "" : "More 3"; } }
+                MenuTab { label: "More 4"; active: root.open-menu == "More 4"; clicked => { root.open-menu = root.open-menu == "More 4" ? "" : "More 4"; } }
+                MenuTab { label: "More 5"; active: root.open-menu == "More 5"; clicked => { root.open-menu = root.open-menu == "More 5" ? "" : "More 5"; } }
+                MenuTab { label: "More 6"; active: root.open-menu == "More 6"; clicked => { root.open-menu = root.open-menu == "More 6" ? "" : "More 6"; } }
                 MenuTab { label: "Format"; active: root.open-menu == "Format"; clicked => { root.open-menu = root.open-menu == "Format" ? "" : "Format"; } }
                 MenuTab { label: "Find"; active: root.open-menu == "Find"; clicked => { root.open-menu = root.open-menu == "Find" ? "" : "Find"; } }
                 MenuTab { label: "View"; active: root.open-menu == "View"; clicked => { root.open-menu = root.open-menu == "View" ? "" : "View"; } }
@@ -674,6 +677,114 @@ export component MainWindow inherits Window {
             MenuEntry { label: "Wrap backticks"; activated => { root.menu-action("wrap-backticks"); } }
             MenuEntry { label: "Wrap single quotes"; activated => { root.menu-action("wrap-single-quotes"); } }
             MenuEntry { label: "Wrap double quotes"; activated => { root.menu-action("wrap-double-quotes"); } }
+        }
+    }
+
+    if root.open-menu == "More 3" : Rectangle {
+        x: 90px; y: 31px; width: 270px; height: 590px;
+        background: #171d26; border-width: 1px; border-color: #344253;
+        VerticalLayout { padding-top: 5px; padding-bottom: 5px; spacing: 1px;
+            MenuEntry { label: "C++ // comment"; activated => { root.menu-action("transform:feature:p01"); } }
+            MenuEntry { label: "Python # comment"; activated => { root.menu-action("transform:feature:p02"); } }
+            MenuEntry { label: "SQL -- comment"; activated => { root.menu-action("transform:feature:p03"); } }
+            MenuEntry { label: "Lua -- comment"; activated => { root.menu-action("transform:feature:p04"); } }
+            MenuEntry { label: "Ruby # comment"; activated => { root.menu-action("transform:feature:p05"); } }
+            MenuEntry { label: "Batch REM comment"; activated => { root.menu-action("transform:feature:p06"); } }
+            MenuEntry { label: "Batch :: comment"; activated => { root.menu-action("transform:feature:p07"); } }
+            MenuEntry { label: "Markdown blockquote"; activated => { root.menu-action("transform:feature:p08"); } }
+            MenuEntry { label: "Markdown bullet"; activated => { root.menu-action("transform:feature:p09"); } }
+            MenuEntry { label: "Markdown plus bullet"; activated => { root.menu-action("transform:feature:p10"); } }
+            MenuEntry { label: "Markdown star bullet"; activated => { root.menu-action("transform:feature:p11"); } }
+            MenuEntry { label: "Markdown task prefix"; activated => { root.menu-action("transform:feature:p12"); } }
+            MenuEntry { label: "C block-comment opener"; activated => { root.menu-action("transform:feature:p13"); } }
+            MenuEntry { label: "Rust doc comment"; activated => { root.menu-action("transform:feature:p14"); } }
+            MenuEntry { label: "Python doc comment"; activated => { root.menu-action("transform:feature:p15"); } }
+            MenuEntry { label: "HTML comment opener"; activated => { root.menu-action("transform:feature:p16"); } }
+            MenuEntry { label: "XML comment opener"; activated => { root.menu-action("transform:feature:p17"); } }
+            MenuEntry { label: "INI comment"; activated => { root.menu-action("transform:feature:p18"); } }
+            MenuEntry { label: "PowerShell comment"; activated => { root.menu-action("transform:feature:p19"); } }
+            MenuEntry { label: "Shell comment"; activated => { root.menu-action("transform:feature:p20"); } }
+        }
+    }
+
+    if root.open-menu == "More 4" : Rectangle {
+        x: 135px; y: 31px; width: 270px; height: 590px;
+        background: #171d26; border-width: 1px; border-color: #344253;
+        VerticalLayout { padding-top: 5px; padding-bottom: 5px; spacing: 1px;
+            MenuEntry { label: "Append semicolon"; activated => { root.menu-action("transform:feature:s01"); } }
+            MenuEntry { label: "Append comma"; activated => { root.menu-action("transform:feature:s02"); } }
+            MenuEntry { label: "Append period"; activated => { root.menu-action("transform:feature:s03"); } }
+            MenuEntry { label: "Append colon"; activated => { root.menu-action("transform:feature:s04"); } }
+            MenuEntry { label: "Append pipe"; activated => { root.menu-action("transform:feature:s05"); } }
+            MenuEntry { label: "Append arrow"; activated => { root.menu-action("transform:feature:s06"); } }
+            MenuEntry { label: "Append equals"; activated => { root.menu-action("transform:feature:s07"); } }
+            MenuEntry { label: "Append colon-space"; activated => { root.menu-action("transform:feature:s08"); } }
+            MenuEntry { label: "Append double colon"; activated => { root.menu-action("transform:feature:s09"); } }
+            MenuEntry { label: "Append slash"; activated => { root.menu-action("transform:feature:s10"); } }
+            MenuEntry { label: "Append backslash"; activated => { root.menu-action("transform:feature:s11"); } }
+            MenuEntry { label: "Append ampersand"; activated => { root.menu-action("transform:feature:s12"); } }
+            MenuEntry { label: "Append plus"; activated => { root.menu-action("transform:feature:s13"); } }
+            MenuEntry { label: "Append minus"; activated => { root.menu-action("transform:feature:s14"); } }
+            MenuEntry { label: "Append question mark"; activated => { root.menu-action("transform:feature:s15"); } }
+            MenuEntry { label: "Append exclamation mark"; activated => { root.menu-action("transform:feature:s16"); } }
+            MenuEntry { label: "Append closing brace"; activated => { root.menu-action("transform:feature:s17"); } }
+            MenuEntry { label: "Append closing bracket"; activated => { root.menu-action("transform:feature:s18"); } }
+            MenuEntry { label: "Append closing parenthesis"; activated => { root.menu-action("transform:feature:s19"); } }
+            MenuEntry { label: "Append HTML close"; activated => { root.menu-action("transform:feature:s20"); } }
+        }
+    }
+
+    if root.open-menu == "More 5" : Rectangle {
+        x: 180px; y: 31px; width: 270px; height: 590px;
+        background: #171d26; border-width: 1px; border-color: #344253;
+        VerticalLayout { padding-top: 5px; padding-bottom: 5px; spacing: 1px;
+            MenuEntry { label: "Wrap in parentheses"; activated => { root.menu-action("transform:feature:w01"); } }
+            MenuEntry { label: "Wrap in square brackets"; activated => { root.menu-action("transform:feature:w02"); } }
+            MenuEntry { label: "Wrap in curly braces"; activated => { root.menu-action("transform:feature:w03"); } }
+            MenuEntry { label: "Wrap in angle brackets"; activated => { root.menu-action("transform:feature:w04"); } }
+            MenuEntry { label: "Wrap in double quotes"; activated => { root.menu-action("transform:feature:w05"); } }
+            MenuEntry { label: "Wrap in single quotes"; activated => { root.menu-action("transform:feature:w06"); } }
+            MenuEntry { label: "Wrap in apostrophes"; activated => { root.menu-action("transform:feature:w07"); } }
+            MenuEntry { label: "Wrap in backslashes"; activated => { root.menu-action("transform:feature:w08"); } }
+            MenuEntry { label: "Wrap in asterisks"; activated => { root.menu-action("transform:feature:w09"); } }
+            MenuEntry { label: "Wrap in underscores"; activated => { root.menu-action("transform:feature:w10"); } }
+            MenuEntry { label: "Wrap in plus signs"; activated => { root.menu-action("transform:feature:w11"); } }
+            MenuEntry { label: "Wrap in equals signs"; activated => { root.menu-action("transform:feature:w12"); } }
+            MenuEntry { label: "Wrap in pipes"; activated => { root.menu-action("transform:feature:w13"); } }
+            MenuEntry { label: "Wrap in tildes"; activated => { root.menu-action("transform:feature:w14"); } }
+            MenuEntry { label: "Wrap in percent signs"; activated => { root.menu-action("transform:feature:w15"); } }
+            MenuEntry { label: "Wrap in dollar signs"; activated => { root.menu-action("transform:feature:w16"); } }
+            MenuEntry { label: "Wrap in carets"; activated => { root.menu-action("transform:feature:w17"); } }
+            MenuEntry { label: "Wrap in hash marks"; activated => { root.menu-action("transform:feature:w18"); } }
+            MenuEntry { label: "Wrap in HTML paragraph"; activated => { root.menu-action("transform:feature:w19"); } }
+            MenuEntry { label: "Wrap in HTML pre"; activated => { root.menu-action("transform:feature:w20"); } }
+        }
+    }
+
+    if root.open-menu == "More 6" : Rectangle {
+        x: 225px; y: 31px; width: 270px; height: 590px;
+        background: #171d26; border-width: 1px; border-color: #344253;
+        VerticalLayout { padding-top: 5px; padding-bottom: 5px; spacing: 1px;
+            MenuEntry { label: "Reverse whole text"; activated => { root.menu-action("transform:feature:t01"); } }
+            MenuEntry { label: "Sort lines A–Z"; activated => { root.menu-action("transform:feature:t02"); } }
+            MenuEntry { label: "Sort lines Z–A"; activated => { root.menu-action("transform:feature:t03"); } }
+            MenuEntry { label: "Remove duplicate lines"; activated => { root.menu-action("transform:feature:t04"); } }
+            MenuEntry { label: "Remove blank lines"; activated => { root.menu-action("transform:feature:t05"); } }
+            MenuEntry { label: "Keep blank lines"; activated => { root.menu-action("transform:feature:t06"); } }
+            MenuEntry { label: "Reverse line order"; activated => { root.menu-action("transform:feature:t07"); } }
+            MenuEntry { label: "Sort lines by length"; activated => { root.menu-action("transform:feature:t08"); } }
+            MenuEntry { label: "Sort lines by length descending"; activated => { root.menu-action("transform:feature:t09"); } }
+            MenuEntry { label: "Uppercase document"; activated => { root.menu-action("transform:feature:t10"); } }
+            MenuEntry { label: "Lowercase document"; activated => { root.menu-action("transform:feature:t11"); } }
+            MenuEntry { label: "Toggle ASCII case"; activated => { root.menu-action("transform:feature:t12"); } }
+            MenuEntry { label: "Join lines with spaces"; activated => { root.menu-action("transform:feature:t13"); } }
+            MenuEntry { label: "Join lines with commas"; activated => { root.menu-action("transform:feature:t14"); } }
+            MenuEntry { label: "Split words to lines"; activated => { root.menu-action("transform:feature:t15"); } }
+            MenuEntry { label: "Reverse word order"; activated => { root.menu-action("transform:feature:t16"); } }
+            MenuEntry { label: "Sort words A–Z"; activated => { root.menu-action("transform:feature:t17"); } }
+            MenuEntry { label: "Remove duplicate words"; activated => { root.menu-action("transform:feature:t18"); } }
+            MenuEntry { label: "Trim line whitespace"; activated => { root.menu-action("transform:feature:t19"); } }
+            MenuEntry { label: "Add line numbers"; activated => { root.menu-action("transform:feature:t20"); } }
         }
     }
 
