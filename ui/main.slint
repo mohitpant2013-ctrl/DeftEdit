@@ -19,6 +19,35 @@ component MenuTab inherits Rectangle {
     area := TouchArea {
         clicked => { root.clicked(); }
     }
+
+    if root.open-menu == "Text" : Rectangle {
+        x: 365px; y: 31px; width: 265px; height: 590px;
+        background: #171d26; border-width: 1px; border-color: #344253;
+        VerticalLayout {
+            padding-top: 5px; padding-bottom: 5px; spacing: 1px;
+            MenuEntry { label: "Normalize Line Endings to LF"; activated => { root.menu-action("transform:normalize-lf"); } }
+            MenuEntry { label: "Normalize Line Endings to CRLF"; activated => { root.menu-action("transform:normalize-crlf"); } }
+            MenuEntry { label: "Remove UTF-8 BOM"; activated => { root.menu-action("transform:remove-bom"); } }
+            MenuEntry { label: "Add UTF-8 BOM"; activated => { root.menu-action("transform:add-bom"); } }
+            MenuEntry { label: "Tabs to 2 Spaces"; activated => { root.menu-action("transform:tabs-2"); } }
+            MenuEntry { label: "Tabs to 8 Spaces"; activated => { root.menu-action("transform:tabs-8"); } }
+            MenuEntry { label: "Two Spaces to Tabs"; activated => { root.menu-action("transform:spaces-2-tabs"); } }
+            MenuEntry { label: "Collapse Horizontal Whitespace"; activated => { root.menu-action("transform:collapse-horizontal"); } }
+            MenuEntry { label: "Wrap Text at 80 Columns"; activated => { root.menu-action("transform:wrap-80"); } }
+            MenuEntry { label: "Wrap Text at 100 Columns"; activated => { root.menu-action("transform:wrap-100"); } }
+            MenuEntry { label: "Unwrap Paragraphs"; activated => { root.menu-action("transform:unwrap-paragraphs"); } }
+            MenuEntry { label: "Indent by 2 Spaces"; activated => { root.menu-action("transform:indent-2"); } }
+            MenuEntry { label: "Indent by 8 Spaces"; activated => { root.menu-action("transform:indent-8"); } }
+            MenuEntry { label: "Remove All Leading Indent"; activated => { root.menu-action("transform:remove-indent"); } }
+            MenuEntry { label: "Remove Common Indentation"; activated => { root.menu-action("transform:remove-common-indent"); } }
+            MenuEntry { label: "Prefix Lines with //"; activated => { root.menu-action("transform:prefix-comment"); } }
+            MenuEntry { label: "Prefix Lines with Markdown Quote"; activated => { root.menu-action("transform:prefix-quote"); } }
+            MenuEntry { label: "Strip HTML Tags"; activated => { root.menu-action("transform:strip-html-tags"); } }
+            MenuEntry { label: "Escape HTML"; activated => { root.menu-action("transform:html-escape"); } }
+            MenuEntry { label: "Unescape HTML"; activated => { root.menu-action("transform:html-unescape"); } }
+        }
+    }
+
 }
 
 component MenuEntry inherits Rectangle {
@@ -118,6 +147,7 @@ export component MainWindow inherits Window {
                 MenuTab { label: "File"; active: root.open-menu == "File"; clicked => { root.open-menu = root.open-menu == "File" ? "" : "File"; } }
                 MenuTab { label: "Edit"; active: root.open-menu == "Edit"; clicked => { root.open-menu = root.open-menu == "Edit" ? "" : "Edit"; } }
                 MenuTab { label: "Selection"; active: root.open-menu == "Selection"; clicked => { root.open-menu = root.open-menu == "Selection" ? "" : "Selection"; } }
+                MenuTab { label: "Text"; active: root.open-menu == "Text"; clicked => { root.open-menu = root.open-menu == "Text" ? "" : "Text"; } }
                 MenuTab { label: "Format"; active: root.open-menu == "Format"; clicked => { root.open-menu = root.open-menu == "Format" ? "" : "Format"; } }
                 MenuTab { label: "Find"; active: root.open-menu == "Find"; clicked => { root.open-menu = root.open-menu == "Find" ? "" : "Find"; } }
                 MenuTab { label: "View"; active: root.open-menu == "View"; clicked => { root.open-menu = root.open-menu == "View" ? "" : "View"; } }

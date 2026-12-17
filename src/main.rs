@@ -125,9 +125,56 @@ fn transform_text(text: &str, action: &str) -> Option<String> {
         "remove-leading-empty" => lines.iter().skip_while(|line| line.trim().is_empty()).copied().collect::<Vec<_>>().join("\n"),
         "remove-trailing-empty" => lines.iter().rev().skip_while(|line| line.trim().is_empty()).copied().collect::<Vec<_>>().into_iter().rev().collect::<Vec<_>>().join("\n"),
         "collapse-spaces" => lines.iter().map(|line| line.split_whitespace().collect::<Vec<_>>().join(" ")).collect::<Vec<_>>().join("\n"),
+        "normalize-lf" => text.replace("\r\n", "\n").replace('\r', '\n'),
+        "normalize-crlf" => text.replace("\r\n", "\n").replace('\r', "\n").replace('\n', "\r\n"),
+        "remove-bom" => text.strip_prefix('\u{feff}').unwrap_or(text).to_string(),
+        "add-bom" => if text.starts_with('\u{feff}') { text.to_string() } else { format!("\u{feff}{text}") },
+        "tabs-2" => text.replace('\t', "  "),
+        "tabs-8" => text.replace('\t', "        "),
+        "spaces-2-tabs" => text.replace("  ", "\t"),
+        "collapse-horizontal" => lines.iter().map(|line| line.split_whitespace().collect::<Vec<_>>().join(" ")).collect::<Vec<_>>().join("\n"),
+        "wrap-80" => wrap_text(text, 80),
+        "wrap-100" => wrap_text(text, 100),
+        "unwrap-paragraphs" => text.split("\n\n").map(|p| p.split_whitespace().collect::<Vec<_>>().join(" ")).collect::<Vec<_>>().join("\n\n"),
+        "indent-2" => lines.iter().map(|line| format!("  {line}")).collect::<Vec<_>>().join("\n"),
+        "indent-8" => lines.iter().map(|line| format!("        {line}")).collect::<Vec<_>>().join("\n"),
+        "remove-indent" => lines.iter().map(|line| line.trim_start()).collect::<Vec<_>>().join("\n"),
+        "remove-common-indent" => {
+            let width = lines.iter().filter(|line| !line.trim().is_empty()).map(|line| line.len() - line.trim_start().len()).min().unwrap_or(0);
+            lines.iter().map(|line| if line.len() >= width { &line[width..] } else { line }).collect::<Vec<_>>().join("\n")
+        },
+        "prefix-comment" => lines.iter().map(|line| format!("// {line}")).collect::<Vec<_>>().join("\n"),
+        "prefix-quote" => lines.iter().map(|line| format!("> {line}")).collect::<Vec<_>>().join("\n"),
+        "strip-html-tags" => {
+            let mut out = String::new(); let mut inside = false;
+            for ch in text.chars() { match ch { '<' => inside = true, '>' => inside = false, _ if !inside => out.push(ch), _ => {} } }
+            out
+        },
+        "html-escape" => text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;").replace('\'', "&#39;"),
+        "html-unescape" => text.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&#39;", "'").replace("&amp;", "&"),
         _ => return None,
     };
     Some(result)
+}
+
+fn wrap_text(text: &str, width: usize) -> String {
+    text.split('\n').map(|line| {
+        let mut out = String::new();
+        let mut column = 0usize;
+        for word in line.split_whitespace() {
+            let extra = if column == 0 { word.len() } else { word.len() + 1 };
+            if column > 0 && column + extra > width {
+                out.push('\n');
+                out.push_str(word);
+                column = word.len();
+            } else {
+                if column > 0 { out.push(' '); }
+                out.push_str(word);
+                column += extra;
+            }
+        }
+        out
+    }).collect::<Vec<_>>().join("\n")
 }
 
 fn count_words(text: &str) -> usize { text.split_whitespace().count() }
@@ -268,6 +315,21 @@ fn main() -> Result<(), slint::PlatformError> {
                         ui.set_editor_text(updated.into());
                         ui.set_is_dirty(true);
                         ui.set_status(format!("Applied format: {key}").into());
+                    }
+                }
+                "transform:normalize-lf" | "transform:normalize-crlf" | "transform:remove-bom"
+                | "transform:add-bom" | "transform:tabs-2" | "transform:tabs-8"
+                | "transform:spaces-2-tabs" | "transform:collapse-horizontal"
+                | "transform:wrap-80" | "transform:wrap-100" | "transform:unwrap-paragraphs"
+                | "transform:indent-2" | "transform:indent-8" | "transform:remove-indent"
+                | "transform:remove-common-indent" | "transform:prefix-comment"
+                | "transform:prefix-quote" | "transform:strip-html-tags"
+                | "transform:html-escape" | "transform:html-unescape" => {
+                    let key = action.strip_prefix("transform:").unwrap_or("");
+                    if let Some(updated) = transform_text(&ui.get_editor_text().to_string(), key) {
+                        ui.set_editor_text(updated.into());
+                        ui.set_is_dirty(true);
+                        ui.set_status(format!("Applied text operation: {key}").into());
                     }
                 }
                 "stats" => {
