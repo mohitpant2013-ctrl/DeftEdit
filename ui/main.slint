@@ -4,12 +4,10 @@ export component MainWindow inherits Window {
     title: "DeftEdit";
     width: 1000px;
     height: 680px;
-    min-width: 640px;
-    min-height: 420px;
     background: #17191f;
 
     in-out property <string> file-path: "";
-    in-out property <string> editor-text: "// Welcome to DeftEdit\n// Your lightweight native code editor.";
+    in-out property <string> editor-text: "// Welcome to DeftEdit\\n// Your lightweight native code editor.";
     in-out property <string> status: "Ready — offline";
 
     callback open-file();
