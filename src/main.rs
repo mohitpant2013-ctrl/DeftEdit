@@ -463,7 +463,10 @@ fn main() -> Result<(), slint::PlatformError> {
                 value if value.starts_with("keywords:") => {
                     let language = value.strip_prefix("keywords:").unwrap_or("");
                     let words = snippets::keywords(language);
-                    ui.set_editor_text(words.replace(' ', "\\n").into());
+                    let mut current = ui.get_editor_text().to_string();
+                    if !current.is_empty() && !current.ends_with('\n') { current.push('\n'); }
+                    current.push_str(&words.replace(' ', "\n"));
+                    ui.set_editor_text(current.into());
                     ui.set_is_dirty(true);
                     ui.set_status(format!("{language} keyword catalog loaded").into());
                 }
