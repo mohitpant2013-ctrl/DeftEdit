@@ -1,0 +1,81 @@
+import { Button, LineEdit, TextEdit } from "std-widgets.slint";
+
+export component MainWindow inherits Window {
+    title: "DeftEdit";
+    width: 1000px;
+    height: 680px;
+    min-width: 640px;
+    min-height: 420px;
+    background: #17191f;
+
+    in-out property <string> file-path: "";
+    in-out property <string> editor-text: "// Welcome to DeftEdit\n// Your lightweight native code editor.";
+    in-out property <string> status: "Ready — offline";
+
+    callback open-file();
+    callback save-file();
+
+    VerticalLayout {
+        padding: 12px;
+        spacing: 10px;
+
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+
+            Text {
+                text: "DEFTEDIT";
+                color: #e6e8ef;
+                font-size: 20px;
+                font-weight: 700;
+                vertical-alignment: center;
+            }
+
+            Rectangle {
+                background: #282c36;
+                border-radius: 5px;
+                min-width: 1px;
+                horizontal-stretch: 1;
+            }
+
+            LineEdit {
+                horizontal-stretch: 1;
+                placeholder-text: "Enter file path (e.g. C:\\code\\main.rs)";
+                text <=> root.file-path;
+            }
+
+            Button {
+                text: "Open";
+                clicked => { root.open-file(); }
+            }
+
+            Button {
+                text: "Save";
+                clicked => { root.save-file(); }
+            }
+        }
+
+        Rectangle {
+            background: #303541;
+            height: 1px;
+        }
+
+        TextEdit {
+            text <=> root.editor-text;
+            font-family: "Consolas";
+            font-size: 14px;
+            vertical-stretch: 1;
+        }
+
+        Rectangle {
+            background: #303541;
+            height: 1px;
+        }
+
+        Text {
+            text: root.status;
+            color: #9da7b8;
+            font-size: 12px;
+        }
+    }
+}
