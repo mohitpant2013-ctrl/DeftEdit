@@ -1,4 +1,3 @@
 fn main() {
-    slint_build::compile("ui/main.slint")
-        .expect("failed to compile DeftEdit UI");
+    slint_build::compile("ui/main.slint").expect("failed to compile DeftEdit UI");
 }
