@@ -1,0 +1,8 @@
+/target
+*.msix
+*.msixbundle
+*.appx
+*.appxbundle
+.vs/
+.idea/
+.vscode/
