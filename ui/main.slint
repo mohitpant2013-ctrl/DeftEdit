@@ -121,6 +121,7 @@ export component MainWindow inherits Window {
                 MenuTab { label: "Edit"; active: root.open-menu == "Edit"; clicked => { root.open-menu = root.open-menu == "Edit" ? "" : "Edit"; } }
                 MenuTab { label: "Selection"; active: root.open-menu == "Selection"; clicked => { root.open-menu = root.open-menu == "Selection" ? "" : "Selection"; } }
                 MenuTab { label: "Text"; active: root.open-menu == "Text"; clicked => { root.open-menu = root.open-menu == "Text" ? "" : "Text"; } }
+                MenuTab { label: "Snippets"; active: root.open-menu == "Snippets"; clicked => { root.open-menu = root.open-menu == "Snippets" ? "" : "Snippets"; } }
                 MenuTab { label: "Format"; active: root.open-menu == "Format"; clicked => { root.open-menu = root.open-menu == "Format" ? "" : "Format"; } }
                 MenuTab { label: "Find"; active: root.open-menu == "Find"; clicked => { root.open-menu = root.open-menu == "Find" ? "" : "Find"; } }
                 MenuTab { label: "View"; active: root.open-menu == "View"; clicked => { root.open-menu = root.open-menu == "View" ? "" : "View"; } }
@@ -513,6 +514,54 @@ export component MainWindow inherits Window {
             MenuEntry { label: "Strip HTML Tags"; activated => { root.menu-action("transform:strip-html-tags"); } }
             MenuEntry { label: "Escape HTML"; activated => { root.menu-action("transform:html-escape"); } }
             MenuEntry { label: "Unescape HTML"; activated => { root.menu-action("transform:html-unescape"); } }
+        }
+    }
+
+
+    if root.open-menu == "Snippets" : Rectangle {
+        x: 310px; y: 31px; width: 290px; height: 620px;
+        background: #171d26; border-width: 1px; border-color: #344253;
+        VerticalLayout {
+            padding-top: 5px; padding-bottom: 5px; spacing: 1px;
+            Text { text: "PYTHON"; color: #7da9d8; font-size: 10px; }
+            MenuEntry { label: "Load all Python keywords"; activated => { root.menu-action("keywords:Python"); } }
+            MenuEntry { label: "Function / Class / Main / Try / Loop"; activated => { root.menu-action("snippet:Python:function"); } }
+            MenuEntry { label: "Python class"; activated => { root.menu-action("snippet:Python:class"); } }
+            MenuEntry { label: "Python main guard"; activated => { root.menu-action("snippet:Python:main"); } }
+            MenuEntry { label: "Python try/except"; activated => { root.menu-action("snippet:Python:try"); } }
+            MenuEntry { label: "Python for loop"; activated => { root.menu-action("snippet:Python:loop"); } }
+            Rectangle { height: 1px; background: #344253; }
+            Text { text: "JAVA"; color: #7da9d8; font-size: 10px; }
+            MenuEntry { label: "Load all Java keywords"; activated => { root.menu-action("keywords:Java"); } }
+            MenuEntry { label: "Java class"; activated => { root.menu-action("snippet:Java:class"); } }
+            MenuEntry { label: "Java method"; activated => { root.menu-action("snippet:Java:method"); } }
+            MenuEntry { label: "Java try/catch"; activated => { root.menu-action("snippet:Java:try"); } }
+            MenuEntry { label: "Java loop"; activated => { root.menu-action("snippet:Java:loop"); } }
+            MenuEntry { label: "Java interface"; activated => { root.menu-action("snippet:Java:interface"); } }
+            Rectangle { height: 1px; background: #344253; }
+            Text { text: "C"; color: #7da9d8; font-size: 10px; }
+            MenuEntry { label: "Load all C keywords"; activated => { root.menu-action("keywords:C"); } }
+            MenuEntry { label: "C main"; activated => { root.menu-action("snippet:C:main"); } }
+            MenuEntry { label: "C function"; activated => { root.menu-action("snippet:C:function"); } }
+            MenuEntry { label: "C struct"; activated => { root.menu-action("snippet:C:struct"); } }
+            MenuEntry { label: "C loop"; activated => { root.menu-action("snippet:C:loop"); } }
+            MenuEntry { label: "C header guard"; activated => { root.menu-action("snippet:C:header"); } }
+            Rectangle { height: 1px; background: #344253; }
+            Text { text: "RUST"; color: #7da9d8; font-size: 10px; }
+            MenuEntry { label: "Load all Rust keywords"; activated => { root.menu-action("keywords:Rust"); } }
+            MenuEntry { label: "Rust main"; activated => { root.menu-action("snippet:Rust:main"); } }
+            MenuEntry { label: "Rust function"; activated => { root.menu-action("snippet:Rust:function"); } }
+            MenuEntry { label: "Rust struct"; activated => { root.menu-action("snippet:Rust:struct"); } }
+            MenuEntry { label: "Rust enum"; activated => { root.menu-action("snippet:Rust:enum"); } }
+            MenuEntry { label: "Rust Result function"; activated => { root.menu-action("snippet:Rust:result"); } }
+            Rectangle { height: 1px; background: #344253; }
+            Text { text: "SHELL"; color: #7da9d8; font-size: 10px; }
+            MenuEntry { label: "Load all Shell keywords"; activated => { root.menu-action("keywords:Shell"); } }
+            MenuEntry { label: "Shell script"; activated => { root.menu-action("snippet:Shell:script"); } }
+            MenuEntry { label: "Shell function"; activated => { root.menu-action("snippet:Shell:function"); } }
+            MenuEntry { label: "Shell if"; activated => { root.menu-action("snippet:Shell:if"); } }
+            MenuEntry { label: "Shell loop"; activated => { root.menu-action("snippet:Shell:loop"); } }
+            MenuEntry { label: "Shell case"; activated => { root.menu-action("snippet:Shell:case"); } }
         }
     }
 
