@@ -6,6 +6,7 @@ build = "build.rs"
 description = "A lightweight, offline-first native code editor"
 
 [dependencies]
+rfd = "0.15.4"
 slint = { version = "1.19.1", default-features = false, features = [
     "std",
     "backend-winit",
