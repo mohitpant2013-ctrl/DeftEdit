@@ -73,3 +73,8 @@ The project license will be selected before the first public release. Third-part
 ## Added editing utilities
 
 The Format menu now provides 25 whole-document operations: trim leading/trailing whitespace, trim document, remove/collapse blank lines, remove duplicate lines, sort ascending/descending/case-insensitive, reverse lines, upper/lower/toggle case, convert tabs and spaces, indent/unindent, join lines, add/remove final newline, duplicate document, number lines, remove trailing blank lines, ensure a final blank line, and deduplicate+sort. Tools also includes document statistics (lines, words, characters, bytes) and clear-document.
+
+
+## Additional text transformation batch
+
+The Case, Lines, and Whitespace menus add 30 more local text operations: title/sentence case, snake/kebab/camel/Pascal/constant naming conversion, word sorting/reversal/deduplication, line-length sorting, first/last line duplication/removal, adjacent-line swapping, line prefixes/suffix punctuation, tab expansion, whitespace removal, delimiter conversion, quote wrapping/stripping, and bracket removal. These transformations operate on the full current document.
