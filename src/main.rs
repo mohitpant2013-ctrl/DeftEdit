@@ -239,14 +239,20 @@ fn word_case(text: &str, separator: &str, camel: bool, upper_first: bool) -> Str
         .collect::<Vec<_>>();
     let mut output = String::new();
     for (index, word) in words.iter().enumerate() {
-        if index == 0 && camel && !upper_first {
-            output.push_str(word);
-        } else {
-            let mut chars = word.chars();
-            if let Some(first) = chars.next() {
-                output.extend(first.to_uppercase());
-                output.push_str(chars.as_str());
+        if camel {
+            if index == 0 && !upper_first {
+                output.push_str(word);
+            } else {
+                let mut chars = word.chars();
+                if let Some(first) = chars.next() {
+                    output.extend(first.to_uppercase());
+                    output.push_str(chars.as_str());
+                }
             }
+        } else if upper_first {
+            output.push_str(&word.to_uppercase());
+        } else {
+            output.push_str(word);
         }
         if !camel && index + 1 < words.len() { output.push_str(separator); }
     }
