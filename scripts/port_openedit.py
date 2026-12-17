@@ -18,11 +18,16 @@ def move_legacy(relative: str) -> None:
 # Preserve the original DeftEdit/Slint prototype in this migration branch.
 for item in [
     "Cargo.toml", "README.md", "build.rs",
-    ".github/workflows/windows.yml",
     "src/main.rs", "src/editor_tools.rs", "src/extra_features.rs",
     "src/language_support.rs", "src/snippets.rs", "ui/main.slint",
 ]:
     move_legacy(item)
+
+old_workflow = ROOT / ".github" / "workflows" / "windows.yml"
+if old_workflow.is_file():
+    target = LEGACY / ".github" / "workflows" / "windows.yml"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(old_workflow, target)
 
 # Copy the upstream Rust workspace, excluding its placeholder icon.
 for item in [
@@ -142,40 +147,4 @@ for filename, url in license_urls.items():
     encoding="utf-8",
 )
 
-(ROOT / ".github" / "workflows" / "ci.yml").write_text(
-    "name: DeftEdit CI\n\n"
-    "on:\n"
-    "  push:\n"
-    "    branches: [openedit-port]\n"
-    "  pull_request:\n"
-    "    branches: [main, openedit-port]\n\n"
-    "env:\n"
-    "  CARGO_TERM_COLOR: always\n\n"
-    "jobs:\n"
-    "  windows-release:\n"
-    "    name: Windows x64 release build\n"
-    "    runs-on: windows-latest\n"
-    "    steps:\n"
-    "      - uses: actions/checkout@v4\n"
-    "      - uses: dtolnay/rust-toolchain@stable\n"
-    "      - name: Verify formatting\n"
-    "        run: cargo fmt --all -- --check\n"
-    "      - name: Build DeftEdit\n"
-    "        run: cargo build --release\n"
-    "      - name: Run workspace tests\n"
-    "        run: cargo test --workspace\n\n"
-    "  linux-check:\n"
-    "    name: Linux check\n"
-    "    runs-on: ubuntu-latest\n"
-    "    steps:\n"
-    "      - uses: actions/checkout@v4\n"
-    "      - uses: dtolnay/rust-toolchain@stable\n"
-    "      - name: Install native dependencies\n"
-    "        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev\n"
-    "      - name: Verify formatting\n"
-    "        run: cargo fmt --all -- --check\n"
-    "      - name: Run workspace tests\n"
-    "        run: cargo test --workspace\n",
-    encoding="utf-8",
-)
 print("OpenEdit Rust workspace ported and branded as DeftEdit.")
