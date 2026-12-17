@@ -138,6 +138,26 @@ export component MainWindow inherits Window {
             }
         }
 
+        // Compact full-width status strip below the menu bar.
+        Rectangle {
+            height: 20px;
+            background: #10151c;
+            HorizontalLayout {
+                padding-left: 10px;
+                padding-right: 10px;
+                spacing: 14px;
+                Text { text: root.status; color: #9aa8ba; font-size: 10px; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                Text { text: "UTF-8"; color: #8795a8; font-size: 10px; vertical-alignment: center; }
+                Text { text: "Tab Size: 4"; color: #8795a8; font-size: 10px; vertical-alignment: center; }
+                Rectangle {
+                    width: 88px;
+                    background: language-area.has-hover ? #293747 : #151c25;
+                    Text { text: root.language; color: #c1cad7; font-size: 10px; vertical-alignment: center; horizontal-alignment: center; }
+                    language-area := TouchArea { clicked => { root.language = root.language == "Plain Text" ? "Rust" : root.language == "Rust" ? "Java" : root.language == "Java" ? "Python" : "Plain Text"; } }
+                }
+            }
+        }
+
         // Compact toolbar. Every action has a hover state.
         Rectangle {
             height: 39px;
@@ -298,25 +318,7 @@ export component MainWindow inherits Window {
             }
         }
 
-        // OLED status bar.
-        Rectangle {
-            height: 25px;
-            background: #151c25;
-            HorizontalLayout {
-                padding-left: 10px;
-                padding-right: 10px;
-                spacing: 14px;
-                Text { text: root.status; color: #9aa8ba; font-size: 10px; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
-                Text { text: "UTF-8"; color: #8795a8; font-size: 10px; vertical-alignment: center; }
-                Text { text: "Tab Size: 4"; color: #8795a8; font-size: 10px; vertical-alignment: center; }
-                Rectangle {
-                    width: 88px;
-                    background: language-area.has-hover ? #293747 : #151c25;
-                    Text { text: root.language; color: #c1cad7; font-size: 10px; vertical-alignment: center; horizontal-alignment: center; }
-                    language-area := TouchArea { clicked => { root.language = root.language == "Plain Text" ? "Rust" : root.language == "Rust" ? "Java" : root.language == "Java" ? "Python" : "Plain Text"; } }
-                }
-            }
-        }
+
     }
 
     // File menu.
