@@ -68,3 +68,8 @@ The application itself makes no network requests. Cargo needs network access the
 ## Licensing
 
 The project license will be selected before the first public release. Third-party dependency licenses must be reviewed separately.
+
+
+## Added editing utilities
+
+The Format menu now provides 25 whole-document operations: trim leading/trailing whitespace, trim document, remove/collapse blank lines, remove duplicate lines, sort ascending/descending/case-insensitive, reverse lines, upper/lower/toggle case, convert tabs and spaces, indent/unindent, join lines, add/remove final newline, duplicate document, number lines, remove trailing blank lines, ensure a final blank line, and deduplicate+sort. Tools also includes document statistics (lines, words, characters, bytes) and clear-document.

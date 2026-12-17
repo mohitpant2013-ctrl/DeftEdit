@@ -71,7 +71,49 @@ fn save_to_path(ui: &MainWindow, path: PathBuf) {
     }
 }
 
-fn main() -> Result<(), slint::PlatformError> {
+
+fn transform_text(text: &str, action: &str) -> Option<String> {
+    let lines: Vec<&str> = text.lines().collect();
+    let result = match action {
+        "trim-trailing" => lines.iter().map(|line| line.trim_end()).collect::<Vec<_>>().join("\\n"),
+        "trim-leading" => lines.iter().map(|line| line.trim_start()).collect::<Vec<_>>().join("\\n"),
+        "trim-document" => text.trim().to_string(),
+        "remove-blank" => lines.iter().filter(|line| !line.trim().is_empty()).copied().collect::<Vec<_>>().join("\\n"),
+        "collapse-blank" => {
+            let mut out = Vec::new(); let mut blank = false;
+            for line in &lines { let now = line.trim().is_empty(); if !(now && blank) { out.push(*line); } blank = now; }
+            out.join("\\n")
+        },
+        "remove-duplicates" => {
+            let mut seen = std::collections::HashSet::new();
+            lines.iter().filter(|line| seen.insert(**line)).copied().collect::<Vec<_>>().join("\\n")
+        },
+        "sort-lines" => { let mut v=lines.clone(); v.sort(); v.join("\\n") },
+        "sort-desc" => { let mut v=lines.clone(); v.sort_by(|a,b| b.cmp(a)); v.join("\\n") },
+        "sort-insensitive" => { let mut v=lines.clone(); v.sort_by_key(|s| s.to_lowercase()); v.join("\\n") },
+        "reverse-lines" => { let mut v=lines.clone(); v.reverse(); v.join("\\n") },
+        "uppercase" => text.to_uppercase(),
+        "lowercase" => text.to_lowercase(),
+        "toggle-case" => text.chars().map(|c| if c.is_lowercase(){c.to_uppercase().to_string()}else{c.to_lowercase().to_string()}).collect(),
+        "tabs-spaces" => text.replace("\\t", "    "),
+        "spaces-tabs" => text.replace("    ", "\\t"),
+        "indent-all" => lines.iter().map(|line| format!("    {line}")).collect::<Vec<_>>().join("\\n"),
+        "unindent-all" => lines.iter().map(|line| line.strip_prefix("    ").unwrap_or(line).strip_prefix('\\t').unwrap_or(line.strip_prefix("    ").unwrap_or(line))).collect::<Vec<_>>().join("\\n"),
+        "join-lines" => lines.iter().map(|s| s.trim()).collect::<Vec<_>>().join(" "),
+        "add-final-newline" => { let mut s=text.to_string(); if !s.is_empty() && !s.ends_with('\\n') { s.push('\\n'); } s },
+        "remove-final-newline" => text.trim_end_matches(['\\r','\\n']).to_string(),
+        "duplicate-document" => format!("{text}\\n{text}"),
+        "number-lines" => lines.iter().enumerate().map(|(i,line)| format!("{:>4}  {}",i+1,line)).collect::<Vec<_>>().join("\\n"),
+        "remove-trailing-blank" => text.trim_end_matches(|c| c=='\\n' || c=='\\r').to_string(),
+        "ensure-final-blank" => format!("{}\\n\\n",text.trim_end_matches(['\\r','\\n'])),
+        "dedupe-sort" => { let mut v=lines.clone(); v.sort(); v.dedup(); v.join("\\n") },
+        _ => return None,
+    };
+    Some(result)
+}
+
+fn count_words(text: &str) -> usize { text.split_whitespace().count() }
+\nfn main() -> Result<(), slint::PlatformError> {
     let window = MainWindow::new()?;
 
     let weak = window.as_weak();
@@ -187,9 +229,32 @@ fn main() -> Result<(), slint::PlatformError> {
                     }
                 }
                 "toggle-sidebar" => ui.set_show_sidebar(!ui.get_show_sidebar()),
-                "toggle-line-numbers" => {
-                    ui.set_show_line_numbers(!ui.get_show_line_numbers())
+                "toggle-line-numbers" => ui.set_show_line_numbers(!ui.get_show_line_numbers()),
+                "transform:trim-trailing" | "transform:trim-leading" | "transform:trim-document"
+                | "transform:remove-blank" | "transform:collapse-blank" | "transform:remove-duplicates"
+                | "transform:sort-lines" | "transform:sort-desc" | "transform:sort-insensitive"
+                | "transform:reverse-lines" | "transform:uppercase" | "transform:lowercase"
+                | "transform:toggle-case" | "transform:tabs-spaces" | "transform:spaces-tabs"
+                | "transform:indent-all" | "transform:unindent-all" | "transform:join-lines"
+                | "transform:add-final-newline" | "transform:remove-final-newline"
+                | "transform:duplicate-document" | "transform:number-lines"
+                | "transform:remove-trailing-blank" | "transform:ensure-final-blank"
+                | "transform:dedupe-sort" => {
+                    let key = action.strip_prefix("transform:").unwrap_or("");
+                    if let Some(updated) = transform_text(&ui.get_editor_text().to_string(), key) {
+                        ui.set_editor_text(updated.into());
+                        ui.set_is_dirty(true);
+                        ui.set_status(format!("Applied format: {key}").into());
+                    }
                 }
+                "stats" => {
+                    let text = ui.get_editor_text().to_string();
+                    let lines = text.lines().count().max(1);
+                    let chars = text.chars().count();
+                    let bytes = text.len();
+                    ui.set_status(format!("{lines} lines  •  {} words  •  {chars} chars  •  {bytes} bytes", count_words(&text)).into());
+                }
+                "clear" => { ui.set_editor_text("".into()); ui.set_is_dirty(true); ui.set_status("Document cleared".into()); }
                 "close-file" => {
                     ui.set_editor_text("".into());
                     ui.set_file_path("".into());
