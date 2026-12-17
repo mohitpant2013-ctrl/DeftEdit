@@ -136,10 +136,10 @@ export component MainWindow inherits Window {
                 ToolbarAction { label: "＋ New"; clicked => { root.menu-action("new"); } }
                 ToolbarAction { label: "Open"; clicked => { root.menu-action("open"); } }
                 ToolbarAction { label: "Save"; clicked => { root.menu-action("save"); } }
-                Rectangle { width: 1px; height: 18px; background: #303a48; vertical-alignment: center; }
+                Rectangle { width: 1px; height: 18px; background: #303a48; }
                 ToolbarAction { label: "Undo"; clicked => { editor.undo(); } }
                 ToolbarAction { label: "Redo"; clicked => { editor.redo(); } }
-                Rectangle { horizontal-stretch: 1px; background: #151b23; }
+                Rectangle { horizontal-stretch: 1; background: #151b23; }
                 Text {
                     text: root.file-path == "" ? "Untitled" : root.file-path;
                     color: #758296;
