@@ -8,10 +8,16 @@ export component MainWindow inherits Window {
 
     in-out property <string> file-path: "";
     in-out property <string> editor-text: "// Welcome to DeftEdit\\n// Your lightweight native code editor.";
+    in-out property <string> line-number-text: "1";
     in-out property <string> status: "Ready — offline";
 
     callback open-file();
     callback save-file();
+    callback update-line-numbers(string);
+
+    changed editor-text => {
+        root.update-line-numbers(root.editor-text);
+    }
 
     VerticalLayout {
         padding: 12px;
@@ -58,11 +64,27 @@ export component MainWindow inherits Window {
             height: 1px;
         }
 
-        TextEdit {
-            text <=> root.editor-text;
-            font-family: "Consolas";
-            font-size: 14px;
+        HorizontalLayout {
+            spacing: 0px;
             vertical-stretch: 1;
+
+            Text {
+                text: root.line-number-text;
+                color: #737d8e;
+                font-family: "Consolas";
+                font-size: 14px;
+                horizontal-alignment: right;
+                vertical-alignment: top;
+                width: 44px;
+            }
+
+            TextEdit {
+                text <=> root.editor-text;
+                font-family: "Consolas";
+                font-size: 14px;
+                vertical-stretch: 1;
+                horizontal-stretch: 1;
+            }
         }
 
         Rectangle {
