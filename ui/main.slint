@@ -86,8 +86,14 @@ export component MainWindow inherits Window {
     in-out property <bool> word-wrap: true;
     in-out property <float> font-size: 14;
     in-out property <string> language: "Plain Text";
+    in-out property <string> recent-file: "";
+    in-out property <string> folder-path: "";
+    in-out property <string> folder-entries: "";
+    in-out property <bool> show-sidebar: false;
+    in-out property <bool> show-line-numbers: true;
 
     callback open-file();
+    callback open-folder();
     callback save-file();
     callback save-as();
     callback new-file();
@@ -211,7 +217,21 @@ export component MainWindow inherits Window {
             vertical-stretch: 1;
             HorizontalLayout {
                 spacing: 0px;
-                Rectangle {
+                if root.show-sidebar : Rectangle {
+                    width: 190px;
+                    background: #101720;
+                    VerticalLayout {
+                        padding: 9px;
+                        spacing: 7px;
+                        Text { text: "EXPLORER"; color: #8c9bb0; font-size: 10px; font-weight: 700; }
+                        Text { text: root.folder-path; color: #b8c4d4; font-size: 10px; overflow: elide; }
+                        Rectangle { height: 1px; background: #293544; }
+                        Text { text: root.folder-entries; color: #aab7c8; font-size: 11px; vertical-alignment: top; }
+                        Rectangle { vertical-stretch: 1; background: #101720; }
+                        ToolbarAction { label: "Hide Explorer"; clicked => { root.menu-action("toggle-sidebar"); } }
+                    }
+                }
+                if root.show-line-numbers : Rectangle {
                     width: 54px;
                     background: #0e131a;
                     Text {
@@ -254,6 +274,9 @@ export component MainWindow inherits Window {
                         } else if event.modifiers.control && event.text == "h" {
                             root.menu-action("replace");
                             accept
+                        } else if event.modifiers.control && event.text == "b" {
+                            root.menu-action("toggle-sidebar");
+                            accept
                         } else {
                             reject
                         }
@@ -292,7 +315,7 @@ export component MainWindow inherits Window {
             MenuEntry { label: "New File"; shortcut: "Ctrl+N"; activated => { root.menu-action("new"); } }
             MenuEntry { label: "Open File…"; shortcut: "Ctrl+O"; activated => { root.menu-action("open"); } }
             MenuEntry { label: "Open Folder…"; activated => { root.menu-action("open-folder"); } }
-            MenuEntry { label: "Open Recent"; activated => { root.menu-action("open-recent"); } }
+            MenuEntry { label: "Open Recent"; shortcut: "Last file"; activated => { root.menu-action("open-recent"); } }
             Rectangle { height: 1px; background: #344253; }
             MenuEntry { label: "Save"; shortcut: "Ctrl+S"; activated => { root.menu-action("save"); } }
             MenuEntry { label: "Save As…"; shortcut: "Ctrl+Shift+S"; activated => { root.menu-action("save-as"); } }
@@ -325,6 +348,8 @@ export component MainWindow inherits Window {
         VerticalLayout {
             padding-top: 5px; padding-bottom: 5px; spacing: 1px;
             MenuEntry { label: "Toggle Word Wrap"; activated => { root.menu-action("toggle-wrap"); } }
+            MenuEntry { label: "Toggle Explorer"; shortcut: "Ctrl+B"; activated => { root.menu-action("toggle-sidebar"); } }
+            MenuEntry { label: "Toggle Line Numbers"; activated => { root.menu-action("toggle-line-numbers"); } }
             MenuEntry { label: "Zoom In"; shortcut: "Ctrl++"; activated => { root.menu-action("zoom-in"); } }
             MenuEntry { label: "Zoom Out"; shortcut: "Ctrl+-"; activated => { root.menu-action("zoom-out"); } }
             MenuEntry { label: "Find"; shortcut: "Ctrl+F"; activated => { root.menu-action("find"); } }
