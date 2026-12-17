@@ -392,12 +392,28 @@ export component MainWindow inherits Window {
         }
     }
     if root.open-menu == "Tools" : Rectangle {
-        x: 265px; y: 31px; width: 230px; height: 70px;
+        x: 265px; y: 31px; width: 250px; height: 520px;
         background: #171d26; border-width: 1px; border-color: #344253;
         VerticalLayout {
             padding-top: 5px; padding-bottom: 5px; spacing: 1px;
             MenuEntry { label: "Document Statistics"; activated => { root.menu-action("stats"); } }
             MenuEntry { label: "Clear Document"; activated => { root.menu-action("clear"); } }
+
+            MenuEntry { label: "Capitalize Each Line"; activated => { root.menu-action("transform:capitalize-lines"); } }
+            MenuEntry { label: "Reverse Each Line"; activated => { root.menu-action("transform:reverse-each-line"); } }
+            MenuEntry { label: "Duplicate Every Line"; activated => { root.menu-action("transform:duplicate-each-line"); } }
+            MenuEntry { label: "Prefix Bullet"; activated => { root.menu-action("transform:bullet-lines"); } }
+            MenuEntry { label: "Prefix Dash"; activated => { root.menu-action("transform:dash-lines"); } }
+            MenuEntry { label: "Zero-Based Line Numbers"; activated => { root.menu-action("transform:number-lines-zero"); } }
+            MenuEntry { label: "Rotate Lines Up"; activated => { root.menu-action("transform:rotate-lines-up"); } }
+            MenuEntry { label: "Rotate Lines Down"; activated => { root.menu-action("transform:rotate-lines-down"); } }
+            MenuEntry { label: "Blank Line Between Lines"; activated => { root.menu-action("transform:blank-between"); } }
+            MenuEntry { label: "Remove Non-ASCII Characters"; activated => { root.menu-action("transform:remove-non-ascii"); } }
+            MenuEntry { label: "Remove Digits"; activated => { root.menu-action("transform:remove-digits"); } }
+            MenuEntry { label: "Remove Punctuation"; activated => { root.menu-action("transform:remove-punctuation"); } }
+            MenuEntry { label: "Remove Leading Empty Lines"; activated => { root.menu-action("transform:remove-leading-empty"); } }
+            MenuEntry { label: "Remove Trailing Empty Lines"; activated => { root.menu-action("transform:remove-trailing-empty"); } }
+            MenuEntry { label: "Collapse Repeated Spaces"; activated => { root.menu-action("transform:collapse-spaces"); } }
         }
     }
 
