@@ -107,6 +107,24 @@ fn transform_text(text: &str, action: &str) -> Option<String> {
         "remove-trailing-blank" => text.trim_end_matches(|c| c=='\n' || c=='\r').to_string(),
         "ensure-final-blank" => format!("{}\n\n",text.trim_end_matches(['\r','\n'])),
         "dedupe-sort" => { let mut v=lines.clone(); v.sort(); v.dedup(); v.join("\n") },
+        "capitalize-lines" => lines.iter().map(|line| {
+            let mut chars = line.chars();
+            match chars.next() { Some(first) => first.to_uppercase().to_string() + chars.as_str(), None => String::new() }
+        }).collect::<Vec<_>>().join("\n"),
+        "reverse-each-line" => lines.iter().map(|line| line.chars().rev().collect::<String>()).collect::<Vec<_>>().join("\n"),
+        "duplicate-each-line" => lines.iter().flat_map(|line| [*line, *line]).collect::<Vec<_>>().join("\n"),
+        "bullet-lines" => lines.iter().map(|line| format!("• {line}")).collect::<Vec<_>>().join("\n"),
+        "dash-lines" => lines.iter().map(|line| format!("- {line}")).collect::<Vec<_>>().join("\n"),
+        "number-lines-zero" => lines.iter().enumerate().map(|(i, line)| format!("{i}: {line}")).collect::<Vec<_>>().join("\n"),
+        "rotate-lines-up" => { let mut v=lines.clone(); if v.len()>1 { v.rotate_left(1); } v.join("\n") },
+        "rotate-lines-down" => { let mut v=lines.clone(); if v.len()>1 { v.rotate_right(1); } v.join("\n") },
+        "blank-between" => lines.join("\n\n"),
+        "remove-non-ascii" => text.chars().filter(char::is_ascii).collect(),
+        "remove-digits" => text.chars().filter(|c| !c.is_ascii_digit()).collect(),
+        "remove-punctuation" => text.chars().filter(|c| !c.is_ascii_punctuation()).collect(),
+        "remove-leading-empty" => lines.iter().skip_while(|line| line.trim().is_empty()).copied().collect::<Vec<_>>().join("\n"),
+        "remove-trailing-empty" => lines.iter().rev().skip_while(|line| line.trim().is_empty()).copied().collect::<Vec<_>>().into_iter().rev().collect::<Vec<_>>().join("\n"),
+        "collapse-spaces" => lines.iter().map(|line| line.split_whitespace().collect::<Vec<_>>().join(" ")).collect::<Vec<_>>().join("\n"),
         _ => return None,
     };
     Some(result)
@@ -239,7 +257,12 @@ fn main() -> Result<(), slint::PlatformError> {
                 | "transform:add-final-newline" | "transform:remove-final-newline"
                 | "transform:duplicate-document" | "transform:number-lines"
                 | "transform:remove-trailing-blank" | "transform:ensure-final-blank"
-                | "transform:dedupe-sort" => {
+                | "transform:dedupe-sort" | "transform:capitalize-lines" | "transform:reverse-each-line"
+                | "transform:duplicate-each-line" | "transform:bullet-lines" | "transform:dash-lines"
+                | "transform:number-lines-zero" | "transform:rotate-lines-up" | "transform:rotate-lines-down"
+                | "transform:blank-between" | "transform:remove-non-ascii" | "transform:remove-digits"
+                | "transform:remove-punctuation" | "transform:remove-leading-empty"
+                | "transform:remove-trailing-empty" | "transform:collapse-spaces" => {
                     let key = action.strip_prefix("transform:").unwrap_or("");
                     if let Some(updated) = transform_text(&ui.get_editor_text().to_string(), key) {
                         ui.set_editor_text(updated.into());
