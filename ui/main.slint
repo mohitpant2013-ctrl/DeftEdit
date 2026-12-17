@@ -119,7 +119,7 @@ export component MainWindow inherits Window {
                 MenuTab { label: "Project"; active: root.open-menu == "Project"; clicked => { root.open-menu = root.open-menu == "Project" ? "" : "Project"; } }
                 MenuTab { label: "Preferences"; active: root.open-menu == "Preferences"; clicked => { root.open-menu = root.open-menu == "Preferences" ? "" : "Preferences"; } }
                 MenuTab { label: "Help"; active: root.open-menu == "Help"; clicked => { root.open-menu = root.open-menu == "Help" ? "" : "Help"; } }
-                Rectangle { horizontal-stretch: 1px; background: #11151b; }
+                Rectangle { horizontal-stretch: 1; background: #11151b; }
                 Text { text: "DEFTEDIT"; color: #69788c; font-size: 10px; vertical-alignment: center; }
                 Rectangle { width: 12px; background: #11151b; }
             }
@@ -168,7 +168,7 @@ export component MainWindow inherits Window {
                         padding-left: 11px;
                         spacing: 7px;
                         Text { text: root.is-dirty ? "●" : " "; color: #e3b45d; font-size: 9px; vertical-alignment: center; }
-                        Text { text: root.file-path == "" ? "Untitled" : root.file-path.split("/").last(); color: #dce3ed; font-size: 11px; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+                        Text { text: root.file-path == "" ? "Untitled" : root.file-path; color: #dce3ed; font-size: 11px; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
                         Text { text: "×"; color: #8290a2; font-size: 14px; vertical-alignment: center; }
                     }
                 }
@@ -231,12 +231,33 @@ export component MainWindow inherits Window {
                     text <=> root.editor-text;
                     font-family: "Consolas";
                     font-size: root.font-size * 1px;
-                    color: #d5deea;
-                    background: #0b0e13;
                     wrap: root.word-wrap ? TextWrap.word-wrap : TextWrap.no-wrap;
                     vertical-stretch: 1;
                     horizontal-stretch: 1;
                     edited(text) => { root.is-dirty = true; root.editor-text = text; }
+                    key-pressed(event) => {
+                        if event.modifiers.control && event.text == "s" {
+                            root.menu-action("save");
+                            accept
+                        } else if event.modifiers.control && event.modifiers.shift && event.text == "s" {
+                            root.menu-action("save-as");
+                            accept
+                        } else if event.modifiers.control && event.text == "o" {
+                            root.menu-action("open");
+                            accept
+                        } else if event.modifiers.control && event.text == "n" {
+                            root.menu-action("new");
+                            accept
+                        } else if event.modifiers.control && event.text == "f" {
+                            root.menu-action("find");
+                            accept
+                        } else if event.modifiers.control && event.text == "h" {
+                            root.menu-action("replace");
+                            accept
+                        } else {
+                            reject
+                        }
+                    }
                 }
             }
         }
@@ -311,16 +332,4 @@ export component MainWindow inherits Window {
         }
     }
 
-    // Keyboard shortcuts are handled by Slint and remain local to the app.
-    shortcuts := FocusScope {
-        width: 0px; height: 0px;
-        KeyBinding { keys: @keys(Control + N); activated => { root.menu-action("new"); } }
-        KeyBinding { keys: @keys(Control + O); activated => { root.menu-action("open"); } }
-        KeyBinding { keys: @keys(Control + S); activated => { root.menu-action("save"); } }
-        KeyBinding { keys: @keys(Control + Shift + S); activated => { root.menu-action("save-as"); } }
-        KeyBinding { keys: @keys(Control + F); activated => { root.menu-action("find"); } }
-        KeyBinding { keys: @keys(Control + H); activated => { root.menu-action("replace"); } }
-        KeyBinding { keys: @keys(Control + Plus); activated => { root.menu-action("zoom-in"); } }
-        KeyBinding { keys: @keys(Control + Minus); activated => { root.menu-action("zoom-out"); } }
-    }
 }
