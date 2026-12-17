@@ -28,7 +28,6 @@ for item in [
 for item in [
     "Cargo.toml", "Cargo.lock", ".gitignore", "README.md",
     "CONTRIBUTING.md", "PLUGINS.md",
-    ".github/workflows/ci.yml", ".github/workflows/release.yml",
     "src", "crates", "assets", "packaging",
 ]:
     src = UPSTREAM / item
@@ -63,7 +62,7 @@ for old, new in renames:
 keep_authors = "__DEFTEDIT_KEEP_UPSTREAM_AUTHORS__"
 for base in ["Cargo.toml", "Cargo.lock", "README.md", "CONTRIBUTING.md",
              "PLUGINS.md", "src", "crates", "assets", "packaging",
-             ".github/workflows/ci.yml", ".github/workflows/release.yml"]:
+]:
     path = ROOT / base
     candidates = [path] if path.is_file() else list(path.rglob("*")) if path.exists() else []
     for file in candidates:
