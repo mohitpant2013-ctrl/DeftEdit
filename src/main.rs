@@ -9,7 +9,7 @@ fn line_numbers(text: &str) -> String {
     (1..=count)
         .map(|line| line.to_string())
         .collect::<Vec<_>>()
-        .join("\\n")
+        .join("\n")
 }
 
 fn save_to_path(ui: &MainWindow, path: PathBuf) {
