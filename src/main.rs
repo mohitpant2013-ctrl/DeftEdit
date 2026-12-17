@@ -1,5 +1,6 @@
 mod editor_tools;
 mod snippets;
+mod language_support;
 
 slint::include_modules!();
 
@@ -16,32 +17,8 @@ fn line_numbers(text: &str) -> String {
 }
 
 fn language_for_path(path: &Path) -> &'static str {
-    match path
-        .extension()
-        .and_then(|value| value.to_str())
-        .unwrap_or("")
-        .to_ascii_lowercase()
-        .as_str()
-    {
-        "rs" => "Rust",
-        "java" => "Java",
-        "py" => "Python",
-        "js" | "jsx" => "JavaScript",
-        "ts" | "tsx" => "TypeScript",
-        "c" | "h" => "C",
-        "cpp" | "hpp" | "cc" => "C++",
-        "cs" => "C#",
-        "go" => "Go",
-        "html" | "htm" => "HTML",
-        "css" => "CSS",
-        "json" => "JSON",
-        "toml" => "TOML",
-        "md" => "Markdown",
-        "xml" => "XML",
-        "yml" | "yaml" => "YAML",
-        "sh" => "Shell",
-        _ => "Plain Text",
-    }
+    crate::language_support::language_for_path(path)
+
 }
 
 fn open_path(ui: &MainWindow, path: PathBuf) {
@@ -128,7 +105,7 @@ fn transform_text(text: &str, action: &str) -> Option<String> {
         "remove-leading-empty" => lines.iter().skip_while(|line| line.trim().is_empty()).copied().collect::<Vec<_>>().join("\n"),
         "remove-trailing-empty" => lines.iter().rev().skip_while(|line| line.trim().is_empty()).copied().collect::<Vec<_>>().into_iter().rev().collect::<Vec<_>>().join("\n"),
         "collapse-spaces" => lines.iter().map(|line| line.split_whitespace().collect::<Vec<_>>().join(" ")).collect::<Vec<_>>().join("\n"),
-        "normalize-lf" => text.replace("\r\n", "\n").replace('\r', '\n'),
+        "normalize-lf" => text.replace("\r\n", "\n").replace('\r', "\n"),
         "normalize-crlf" => text.replace("\r\n", "\n").replace('\r', "\n").replace('\n', "\r\n"),
         "remove-bom" => text.strip_prefix('\u{feff}').unwrap_or(text).to_string(),
         "add-bom" => if text.starts_with('\u{feff}') { text.to_string() } else { format!("\u{feff}{text}") },
@@ -263,9 +240,47 @@ fn word_case(text: &str, separator: &str, camel: bool, upper_first: bool) -> Str
     output
 }
 
+fn completion_prefix(text: &str) -> String {
+    text.chars().rev().take_while(|ch| ch.is_ascii_alphanumeric() || *ch == '_').collect::<String>().chars().rev().collect()
+}
+
+fn completion_list(language: &str, text: &str) -> String {
+    let prefix = completion_prefix(text);
+    if prefix.len() < 2 { return String::new(); }
+    crate::language_support::completion_candidates(language, &prefix).join("\n")
+}
+
 fn count_words(text: &str) -> usize { text.split_whitespace().count() }
 fn main() -> Result<(), slint::PlatformError> {
     let window = MainWindow::new()?;
+
+    let weak = window.as_weak();
+    window.on_request_completions(move |text| {
+        if let Some(ui) = weak.upgrade() {
+            let suggestions = completion_list(&ui.get_language().to_string(), &text);
+            ui.set_completion_visible(!suggestions.is_empty());
+            ui.set_completion_suggestions(suggestions.into());
+        }
+    });
+
+    let weak = window.as_weak();
+    window.on_accept_completion(move || {
+        if let Some(ui) = weak.upgrade() {
+            let suggestions = ui.get_completion_suggestions().to_string();
+            if let Some(candidate) = suggestions.lines().next() {
+                let current = ui.get_editor_text().to_string();
+                let prefix = completion_prefix(&current);
+                if !prefix.is_empty() && candidate.starts_with(&prefix) {
+                    let updated = format!("{}{}", &current[..current.len() - prefix.len()], candidate);
+                    ui.set_editor_text(updated.into());
+                    ui.set_is_dirty(true);
+                    ui.set_status(format!("Completed: {candidate}").into());
+                }
+            }
+            ui.set_completion_visible(false);
+            ui.set_completion_suggestions("".into());
+        }
+    });
 
     let weak = window.as_weak();
     window.on_update_line_numbers(move |text| {
