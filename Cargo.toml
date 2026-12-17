@@ -1,26 +1,112 @@
+[workspace]
+members = ["crates/deftedit-core", "crates/deftedit-tools", "crates/deftedit-ui"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+authors = ["OpenEdit Contributors"]
+
+[workspace.dependencies]
+# Text buffer
+ropey = "1"
+
+# GUI
+eframe = "0.29"
+egui = "0.29"
+egui_extras = "0.29"
+
+# Encoding
+encoding_rs = "0.8"
+chardetng = "0.1"
+
+# File I/O
+rfd = "0.15"
+notify = "7"
+memmap2 = "0.9"
+
+# Config
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+
+# Search
+regex = "1"
+walkdir = "2"
+glob = "0.3"
+
+# Syntax highlighting
+tree-sitter = "0.25"
+tree-sitter-highlight = "0.25"
+
+# Encoding/Transform
+base64 = "0.22"
+percent-encoding = "2"
+
+# Hashing
+md-5 = "0.10"
+sha1 = "0.10"
+sha2 = "0.10"
+digest = "0.10"
+
+# Markdown
+pulldown-cmark = "0.12"
+
+# XML parsing
+quick-xml = "0.38"
+
+# PDF generation
+printpdf = "0.8"
+
+# Error handling
+anyhow = "1"
+thiserror = "2"
+
+# Logging
+log = "0.4"
+env_logger = "0.11"
+
+# LSP
+lsp-types = "0.97"
+
+# Terminal
+portable-pty = "0.8"
+
+# Git
+git2 = { version = "0.19", features = ["vendored-openssl"] }
+
+# URL handling (for LSP URIs)
+url = "2"
+
+# HTTP client (lightweight, blocking)
+ureq = "3"
+
 [package]
 name = "deftedit"
-version = "0.1.0"
-edition = "2024"
-build = "build.rs"
-description = "A lightweight, offline-first native code editor"
+description = "A lightweight native Rust code and text editor"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
 
 [dependencies]
-rfd = "0.15.4"
-slint = { version = "1.19.1", default-features = false, features = [
-    "std",
-    "backend-winit",
-    "renderer-software",
-    "accessibility",
-    "compat-1-2"
-] }
+deftedit-core = { path = "crates/deftedit-core" }
+deftedit-tools = { path = "crates/deftedit-tools" }
+deftedit-ui = { path = "crates/deftedit-ui" }
+eframe.workspace = true
+egui.workspace = true
+env_logger.workspace = true
+log.workspace = true
+anyhow.workspace = true
 
-[build-dependencies]
-slint-build = "1.19.1"
+[[bin]]
+name = "deftedit"
+path = "src/main.rs"
 
-[profile.release]
-opt-level = "s"
-lto = true
-codegen-units = 1
-strip = true
-panic = "abort"
+[workspace.lints.clippy]
+too_many_arguments = "allow"
+type_complexity = "allow"
+
+[lints]
+workspace = true
